@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Plan: herramienta de mesa de trabajo. Columna de pasos a la izquierda, lista de títulos a la derecha; tinta azul petróleo, acento ámbar de sala. */
+/* Layout: workbench tool. Steps column on the left, title list on the right; petrol-blue ink, cinema-amber accent. */
 :root {
   --bg: #f3f4f1;
   --surface: #ffffff;
@@ -43,6 +43,10 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body)
 a { color: var(--teal); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 22px; }
+header.top { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lang button { border: 0; border-radius: 0; padding: 6px 12px; font: 600 13px var(--font-mono); background: transparent; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 header h1 { font: 800 clamp(26px, 4vw, 38px)/1.1 var(--font-display); margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
 header p { margin: 0; color: var(--muted); max-width: 70ch; }
 .layout { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 22px; align-items: start; }
@@ -95,48 +99,54 @@ code { font-family: var(--font-mono); font-size: 12.5px; background: var(--chip)
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Boxd Bridge</h1>
-    <p>Junta tus listas de “Ver más tarde” de Netflix, Prime Video, HBO Max, Disney+ y Filmin, quita duplicados y genera el CSV que se importa de una vez en tu watchlist de Letterboxd.</p>
+  <header class="top">
+    <div>
+      <h1>Boxd Bridge</h1>
+      <p data-i18n="lede"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" id="langEn" lang="en">EN</button>
+      <button type="button" id="langEs" lang="es">ES</button>
+    </div>
   </header>
 
   <div class="layout">
-    <aside class="panel" aria-label="Pasos">
+    <aside class="panel" data-i18n-aria="stepsAria">
       <div class="step">
         <div class="num">1</div>
         <div>
-          <h2>Instala el capturador</h2>
-          <p>Arrastra este botón a la barra de marcadores. Solo hace falta una vez.</p>
-          <a class="bm" id="bmLink" href="#" title="Arrástrame a la barra de marcadores">🎞 Capturar lista</a>
+          <h2 data-i18n="s1h"></h2>
+          <p data-i18n="s1p"></p>
+          <a class="bm" id="bmLink" href="#" data-i18n-title="bmTitle">🎞 <span data-i18n="bmLabel"></span></a>
           <div class="row" style="margin-top:8px">
-            <button type="button" id="copyBm" class="ghost">Copiar el código del marcador</button>
+            <button type="button" id="copyBm" class="ghost" data-i18n="copyBm"></button>
           </div>
-          <p class="note">Si no puedes arrastrarlo, crea un marcador nuevo y pega el código copiado en el campo URL.</p>
+          <p class="note" data-i18n="s1note"></p>
         </div>
       </div>
       <div class="step">
         <div class="num">2</div>
         <div>
-          <h2>Captura cada servicio</h2>
-          <p>En el ordenador, abre tu lista en cada servicio y pulsa el marcador. Baja solo por la página para cargarlo todo y luego te deja copiar el resultado.</p>
+          <h2 data-i18n="s2h"></h2>
+          <p data-i18n="s2p"></p>
           <ul>
-            <li><strong>Netflix</strong>: Mi lista (<code>netflix.com/browse/my-list</code>)</li>
-            <li><strong>Prime Video</strong>: Mis cosas › Lista de seguimiento</li>
-            <li><strong>HBO Max</strong>: Mis cosas</li>
-            <li><strong>Disney+</strong>: Mi lista</li>
-            <li><strong>Filmin</strong>: Ver más tarde</li>
+            <li><strong>Netflix</strong>: <span data-i18n="svcNetflix"></span> (<code>netflix.com/browse/my-list</code>)</li>
+            <li><strong>Prime Video</strong>: <span data-i18n="svcPrime"></span></li>
+            <li><strong>HBO Max</strong>: <span data-i18n="svcMax"></span></li>
+            <li><strong>Disney+</strong>: <span data-i18n="svcDisney"></span></li>
+            <li><strong>Filmin</strong>: <span data-i18n="svcFilmin"></span></li>
           </ul>
         </div>
       </div>
       <div class="step">
         <div class="num">3</div>
         <div>
-          <h2>Pégalo aquí</h2>
-          <p>Pega lo copiado y pulsa Añadir. Repite con cada servicio; se van sumando.</p>
-          <textarea id="paste" aria-label="Pegar captura" placeholder="Pega aquí la captura (o una lista de títulos, uno por línea)"></textarea>
+          <h2 data-i18n="s3h"></h2>
+          <p data-i18n="s3p"></p>
+          <textarea id="paste" data-i18n-aria="pasteAria" data-i18n-ph="pastePh"></textarea>
           <div class="row" style="margin-top:8px">
-            <button type="button" class="primary" id="addBtn">Añadir</button>
-            <button type="button" class="ghost" id="exampleBtn">Probar con un ejemplo</button>
+            <button type="button" class="primary" id="addBtn" data-i18n="add"></button>
+            <button type="button" class="ghost" id="exampleBtn" data-i18n="example"></button>
           </div>
           <div class="msg" id="addMsg" role="status"></div>
         </div>
@@ -144,50 +154,68 @@ code { font-family: var(--font-mono); font-size: 12.5px; background: var(--chip)
       <div class="step">
         <div class="num">4</div>
         <div>
-          <h2>Importa en Letterboxd</h2>
-          <p>Descarga el CSV, ve a tu watchlist en <a href="https://letterboxd.com/" target="_blank" rel="noopener">letterboxd.com</a> y usa la opción de importar. Antes de confirmar, Letterboxd te enseña cómo ha emparejado cada título: revisa los que salgan mal.</p>
-          <p class="note" style="margin-top:6px"><a href="https://letterboxd.com/about/importing-data/" target="_blank" rel="noopener">Ayuda de Letterboxd sobre importar</a></p>
+          <h2 data-i18n="s4h"></h2>
+          <p data-i18n-html="s4p"></p>
+          <p class="note" style="margin-top:6px"><a href="https://letterboxd.com/about/importing-data/" target="_blank" rel="noopener" data-i18n="s4help"></a></p>
         </div>
       </div>
     </aside>
 
-    <main class="panel" aria-label="Lista combinada">
+    <main class="panel" data-i18n-aria="listAria">
       <div class="summary">
         <span class="big" id="nSel">0</span>
-        <span>películas para exportar</span>
+        <span data-i18n="toExport"></span>
         <span class="note" id="nInfo"></span>
       </div>
       <div class="row" id="srcChips"></div>
       <div class="toolbar">
         <div class="filters">
-          <input type="search" id="q" placeholder="Buscar título" aria-label="Buscar título">
-          <label class="check"><input type="checkbox" id="showSeries"> Mostrar series</label>
+          <input type="search" id="q" data-i18n-ph="search" data-i18n-aria="search">
+          <label class="check"><input type="checkbox" id="showSeries"> <span data-i18n="showSeries"></span></label>
         </div>
         <div class="row">
-          <button type="button" class="primary" id="dlBtn">Descargar CSV</button>
-          <button type="button" id="copyCsv">Copiar CSV</button>
-          <button type="button" class="ghost danger" id="clearBtn">Vaciar</button>
+          <button type="button" class="primary" id="dlBtn" data-i18n="dl"></button>
+          <button type="button" id="copyCsv" data-i18n="copyCsv"></button>
+          <button type="button" class="ghost danger" id="clearBtn" data-i18n="clear"></button>
         </div>
       </div>
       <div class="msg" id="outMsg" role="status"></div>
       <div class="tablewrap">
         <table>
           <thead><tr>
-            <th style="width:36px"><input type="checkbox" id="allChk" aria-label="Marcar todas las visibles" checked></th>
-            <th>Título</th><th>Año</th><th>Tipo</th><th>Dónde estaba</th><th style="width:40px"></th>
+            <th style="width:36px"><input type="checkbox" id="allChk" data-i18n-aria="allChk" checked></th>
+            <th data-i18n="thTitle"></th><th data-i18n="thYear"></th><th data-i18n="thType"></th><th data-i18n="thWhere"></th><th style="width:40px"></th>
           </tr></thead>
           <tbody id="tbody"></tbody>
         </table>
-        <div class="empty" id="empty"><strong>Todavía no hay títulos</strong>Captura tu primera lista con el marcador y pégala a la izquierda, o pulsa “Probar con un ejemplo”.</div>
+        <div class="empty" id="empty"><strong id="emptyH"></strong><span id="emptyP"></span></div>
       </div>
-      <p class="note">El año es opcional, pero ayuda a Letterboxd a acertar con títulos repetidos (remakes, títulos genéricos). Las series vienen desmarcadas porque Letterboxd es solo de cine.</p>
+      <p class="note" data-i18n="footNote"></p>
     </main>
   </div>
 </div>
 
 <script>
-/* ---------- Capturador: se ejecuta dentro de la web de cada servicio ---------- */
+/* ---------- Grabber: runs inside each streaming site ---------- */
 function lbxdGrab() {
+  var LANG = '__LANG__';
+  var S = LANG === 'es' ? {
+    grabbing: 'Capturando ', myList: ' · Mi lista', scrolling: 'Bajando por la página para cargar toda la lista…',
+    stop: 'Parar y usar lo cargado', paging: 'Recorriendo la fila… ', titles: ' títulos', loading: 'Cargando… ', found: ' títulos encontrados',
+    none: 'No he encontrado títulos. Asegúrate de estar en la página de tu lista y vuelve a pulsar el marcador.',
+    diag: 'Copiar diagnóstico', diagOk: 'Diagnóstico copiado. Pégaselo a quien mantenga el capturador.', copyFail: 'No se ha podido copiar.',
+    close: 'Cerrar', series: ' marcados como serie', paste: '. Cópialo y pégalo en Boxd Bridge.', serieTag: '  · serie',
+    copy: 'Copiar para Boxd Bridge', dlHere: 'Descargar CSV solo de aquí', copied: 'Copiado. Pégalo en Boxd Bridge.',
+    manual: 'No se ha podido copiar solo. Selecciona y copia este texto:'
+  } : {
+    grabbing: 'Grabbing ', myList: ' · My List', scrolling: 'Scrolling the page to load the whole list…',
+    stop: 'Stop and use what loaded', paging: 'Stepping through the row… ', titles: ' titles', loading: 'Loading… ', found: ' titles found',
+    none: 'No titles found. Make sure you are on your list page and click the bookmark again.',
+    diag: 'Copy diagnostics', diagOk: 'Diagnostics copied. Send them to whoever maintains the grabber.', copyFail: 'Could not copy.',
+    close: 'Close', series: ' marked as series', paste: '. Copy them and paste into Boxd Bridge.', serieTag: '  · series',
+    copy: 'Copy for Boxd Bridge', dlHere: 'Download CSV for this service only', copied: 'Copied. Paste it into Boxd Bridge.',
+    manual: 'Could not copy automatically. Select and copy this text:'
+  };
   if (window.__lbxdPanel) { try { window.__lbxdPanel.remove(); } catch (e) {} }
   var H = location.hostname;
   var SV = [
@@ -345,14 +373,14 @@ function lbxdGrab() {
   function diag() {
     var hrefs = {};
     deepAll('a[href]').forEach(function (a) { var h = (a.getAttribute('href') || '').split('?')[0]; if (h) hrefs[h] = 1; });
-    var secHtml = secRoot ? ['', 'Fila encontrada:', secRoot.outerHTML.replace(/\s+/g, ' ').slice(0, 5000)] : ['', 'Sin fila de sección'];
+    var secHtml = secRoot ? ['', 'Section row:', secRoot.outerHTML.replace(/\s+/g, ' ').slice(0, 5000)] : ['', 'No section row'];
     var cards = deepAll('a[href], [role="link"], img').filter(function (e) {
       var r = e.getBoundingClientRect(); return r.width > 110 && r.height > 70 && !panel.contains(e);
     }).slice(0, 3).map(function (e) {
       var box = e.closest('li, article, [class*="card" i], [class*="item" i]') || e.parentElement || e;
       return box.outerHTML.replace(/\s+/g, ' ').slice(0, 1200);
     });
-    return ['URL: ' + location.href, 'Enlaces (' + Object.keys(hrefs).length + '): ' + Object.keys(hrefs).slice(0, 60).join(' | ')].concat(secHtml, ['', 'Tarjetas:', cards.join('\n\n---\n\n')]).join('\n');
+    return ['URL: ' + location.href, 'Links (' + Object.keys(hrefs).length + '): ' + Object.keys(hrefs).slice(0, 60).join(' | ')].concat(secHtml, ['', 'Cards:', cards.join('\n\n---\n\n')]).join('\n');
   }
   function specificCollect() {
     var seen = {}, items = [];
@@ -394,11 +422,11 @@ function lbxdGrab() {
       color: primary ? '#1a1206' : '#e6ecea'
     });
   }
-  var head = el('div', 'Capturando ' + sourceName, { font: '700 16px system-ui, sans-serif' });
-  var status = el('div', 'Bajando por la página para cargar toda la lista…', { color: '#94a5a8' });
+  var head = el('div', S.grabbing + sourceName, { font: '700 16px system-ui, sans-serif' });
+  var status = el('div', S.scrolling, { color: '#94a5a8' });
   var list = el('ol', '', { margin: '0', padding: '0 0 0 22px', overflowY: 'auto', maxHeight: '40vh', color: '#cfd8d6', fontSize: '13px' });
   var rowB = el('div', '', { display: 'flex', flexWrap: 'wrap', gap: '8px' });
-  var stopB = btn('Parar y usar lo cargado', false);
+  var stopB = btn(S.stop, false);
   rowB.appendChild(stopB);
   var closeX = el('button', '×', { position: 'absolute', top: '8px', right: '10px', background: 'transparent', border: '0', color: '#94a5a8', font: '20px system-ui', cursor: 'pointer' });
   closeX.onclick = function () { stopped = true; panel.remove(); };
@@ -411,7 +439,7 @@ function lbxdGrab() {
   (async function () {
     if (svc && svc.section) secRoot = sectionRoot(svc.section);
     if (secRoot) {
-      head.textContent = 'Capturando ' + sourceName + ' · Mi lista';
+      head.textContent = S.grabbing + sourceName + S.myList;
       secRoot.scrollIntoView({ block: 'center' });
       await sleep(900);
       var acc = {}, order = [];
@@ -428,7 +456,7 @@ function lbxdGrab() {
         nb.click();
         await sleep(1000);
         grabSec();
-        status.textContent = 'Recorriendo la fila… ' + order.length + ' títulos';
+        status.textContent = S.paging + order.length + S.titles;
         stableS = order.length === before ? stableS + 1 : 0;
       }
       finish(order);
@@ -451,7 +479,7 @@ function lbxdGrab() {
       await sleep(1000);
       var n = 0;
       try { n = collect().length; } catch (e) { status.textContent = 'Error: ' + e.message; }
-      status.textContent = 'Cargando… ' + n + ' títulos encontrados';
+      status.textContent = S.loading + n + S.found;
       if (n === last) stable++; else stable = 0;
       last = n;
     }
@@ -481,28 +509,28 @@ function lbxdGrab() {
     list.textContent = '';
     var nSer = items.filter(function (i) { return i.k === 'serie'; }).length;
     if (!items.length) {
-      status.textContent = 'No he encontrado títulos. Asegúrate de estar en la página de tu lista y vuelve a pulsar el marcador.';
+      status.textContent = S.none;
       status.style.color = '#ec7a6c';
-      var dg = btn('Copiar diagnóstico', true);
+      var dg = btn(S.diag, true);
       var dinfo = el('div', '', { fontSize: '12px', color: '#7cc3cc' });
-      dg.onclick = function () { copyText(diag(), function (ok) { dinfo.textContent = ok ? 'Copiado. Pégaselo a Claude para ajustar el capturador.' : 'No se ha podido copiar.'; }); };
-      var c0 = btn('Cerrar', false); c0.onclick = function () { panel.remove(); };
+      dg.onclick = function () { copyText(diag(), function (ok) { dinfo.textContent = ok ? S.diagOk : S.copyFail; }); };
+      var c0 = btn(S.close, false); c0.onclick = function () { panel.remove(); };
       rowB.append(dg, c0); panel.appendChild(dinfo);
       return;
     }
     status.style.color = '#94a5a8';
-    status.textContent = items.length + ' títulos' + (nSer ? ' (' + nSer + ' marcados como serie)' : '') + '. Copia y pégalo en la herramienta.';
-    items.forEach(function (i) { list.appendChild(el('li', i.t + (i.y ? ' (' + i.y + ')' : '') + (i.k === 'serie' ? '  · serie' : ''))); });
+    status.textContent = items.length + S.titles + (nSer ? ' (' + nSer + S.series + ')' : '') + S.paste;
+    items.forEach(function (i) { list.appendChild(el('li', i.t + (i.y ? ' (' + i.y + ')' : '') + (i.k === 'serie' ? S.serieTag : ''))); });
     var payload = 'LBXD1' + JSON.stringify({ source: sourceName, at: new Date().toISOString(), items: items });
-    var cp = btn('Copiar para la herramienta', true);
-    var dl = btn('Descargar CSV solo de aquí', false);
-    var cl = btn('Cerrar', false);
+    var cp = btn(S.copy, true);
+    var dl = btn(S.dlHere, false);
+    var cl = btn(S.close, false);
     var info = el('div', '', { fontSize: '12px', color: '#7cc3cc', minHeight: '1em' });
     cp.onclick = function () {
       copyText(payload, function (ok) {
-        if (ok) { info.textContent = 'Copiado. Pégalo en Boxd Bridge.'; }
+        if (ok) { info.textContent = S.copied; }
         else {
-          info.textContent = 'No se ha podido copiar solo. Selecciona y copia este texto:';
+          info.textContent = S.manual;
           var ta = el('textarea', '', { width: '100%', height: '80px', fontSize: '11px' });
           ta.value = payload; panel.appendChild(ta); ta.select();
         }
@@ -515,15 +543,15 @@ function lbxdGrab() {
       document.body.appendChild(a); a.click(); a.remove();
     };
     cl.onclick = function () { panel.remove(); };
-    var dg2 = el('button', 'Copiar diagnóstico', { background: 'transparent', border: '0', color: '#94a5a8', font: '12px system-ui, sans-serif', textDecoration: 'underline', cursor: 'pointer', padding: '0', alignSelf: 'flex-start' });
-    dg2.onclick = function () { copyText(diag(), function (ok) { info.textContent = ok ? 'Diagnóstico copiado. Pégaselo a Claude.' : 'No se ha podido copiar.'; }); };
+    var dg2 = el('button', S.diag, { background: 'transparent', border: '0', color: '#94a5a8', font: '12px system-ui, sans-serif', textDecoration: 'underline', cursor: 'pointer', padding: '0', alignSelf: 'flex-start' });
+    dg2.onclick = function () { copyText(diag(), function (ok) { info.textContent = ok ? S.diagOk : S.copyFail; }); };
     rowB.append(cp, dl, cl);
     panel.appendChild(dg2);
     panel.appendChild(info);
   }
 }
 
-/* ---------- Herramienta ---------- */
+/* ---------- Tool ---------- */
 (function () {
   var STORE = 'lbxd-watchlists-v1';
   var items = [];
@@ -606,6 +634,73 @@ function lbxdGrab() {
     }) };
   }
 
+  var LANG_KEY = 'boxd-bridge-lang';
+  var lang = 'en';
+  try { lang = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) {}
+  var STR = {
+    en: {
+      lede: 'Collect your “watch later” lists from Netflix, Prime Video, HBO Max, Disney+ and Filmin, merge duplicates and get a CSV you can import into your Letterboxd watchlist in one go.',
+      stepsAria: 'Steps', listAria: 'Combined list',
+      s1h: 'Install the grabber', s1p: 'Drag this button to your bookmarks bar. You only need to do this once.',
+      bmTitle: 'Drag me to the bookmarks bar', bmLabel: 'Grab list', copyBm: 'Copy bookmark code',
+      s1note: 'If you can’t drag it, create a new bookmark and paste the copied code into its URL field. The grabber speaks the language selected here when you install it.',
+      s2h: 'Grab each service', s2p: 'On a computer, open your list on each service and click the bookmark. It scrolls the page by itself to load everything, then lets you copy the result.',
+      svcNetflix: 'My List', svcPrime: 'My Stuff › Watchlist', svcMax: 'My Stuff › My List', svcDisney: 'Watchlist', svcFilmin: 'Para ver después',
+      s3h: 'Paste it here', s3p: 'Paste what you copied and click Add. Repeat for each service; they add up.',
+      pasteAria: 'Paste capture', pastePh: 'Paste the capture here (or a list of titles, one per line)',
+      add: 'Add', example: 'Try an example',
+      s4h: 'Import into Letterboxd',
+      s4p: 'Download the CSV, go to your watchlist on <a href="https://letterboxd.com/" target="_blank" rel="noopener">letterboxd.com</a> and use the import option. Before confirming, Letterboxd shows how it matched each title: check any that look wrong.',
+      s4help: 'Letterboxd help on importing',
+      toExport: 'films to export', ofTitles: function (n) { return 'of ' + n + ' titles'; }, nSeries: function (n) { return n + (n === 1 ? ' series' : ' series'); },
+      search: 'Search title', showSeries: 'Show series', dl: 'Download CSV', copyCsv: 'Copy CSV', clear: 'Clear', clearSure: 'Sure? Click again',
+      allChk: 'Select all visible', thTitle: 'Title', thYear: 'Year', thType: 'Type', thWhere: 'Found on',
+      footNote: 'The year is optional, but it helps Letterboxd pick the right film for repeated titles (remakes, generic titles). Series start unticked because Letterboxd is for films only.',
+      emptyH: 'No titles yet', emptyP: 'Grab your first list with the bookmark and paste it on the left, or click “Try an example”.',
+      noMatchH: 'Nothing to show', noMatchP: 'No title matches the filter.',
+      kUnknown: '?', kFilm: 'Film', kSeries: 'Series',
+      exportX: function (t) { return 'Export ' + t; }, titleL: 'Title', yearL: 'Year', typeL: 'Type', remove: 'Remove from list', removeX: function (t) { return 'Remove ' + t; },
+      bmNoClick: 'Don’t click this button here: drag it to your bookmarks bar.', bmCopied: 'Bookmark code copied.', bmCopyFail: 'Could not copy. Drag the button to your bookmarks bar.',
+      badPaste: 'Couldn’t read what you pasted. Copy it again from the grabber panel.', nothing: 'Nothing to add.',
+      addedMsg: function (src, a, d) { return src + ': ' + a + ' new' + (d ? ', ' + d + ' already there' : '') + '.'; },
+      exLoaded: 'Example loaded. Remove it with “Clear” whenever you like.', exNetflix: 'Example Netflix', exFilmin: 'Example Filmin',
+      cleared: 'List cleared.', csvCopied: 'CSV copied.', copyFail: 'Could not copy.',
+      dlDone: 'CSV downloaded. Upload it from your watchlist on Letterboxd.', dlCancel: 'Download cancelled.',
+      dlFail: 'Couldn’t download here. Use “Copy CSV” and save it as a .csv file.', dlNA: 'Downloads aren’t available in this view. Use “Copy CSV”.'
+    },
+    es: {
+      lede: 'Junta tus listas de “ver más tarde” de Netflix, Prime Video, HBO Max, Disney+ y Filmin, quita duplicados y genera el CSV que se importa de una vez en tu watchlist de Letterboxd.',
+      stepsAria: 'Pasos', listAria: 'Lista combinada',
+      s1h: 'Instala el capturador', s1p: 'Arrastra este botón a la barra de marcadores. Solo hace falta una vez.',
+      bmTitle: 'Arrástrame a la barra de marcadores', bmLabel: 'Capturar lista', copyBm: 'Copiar el código del marcador',
+      s1note: 'Si no puedes arrastrarlo, crea un marcador nuevo y pega el código copiado en el campo URL. El capturador habla el idioma que tengas elegido aquí al instalarlo.',
+      s2h: 'Captura cada servicio', s2p: 'En el ordenador, abre tu lista en cada servicio y pulsa el marcador. Baja solo por la página para cargarlo todo y luego te deja copiar el resultado.',
+      svcNetflix: 'Mi lista', svcPrime: 'Mis cosas › Lista de seguimiento', svcMax: 'Mis cosas › Mi lista', svcDisney: 'Mi lista', svcFilmin: 'Para ver después',
+      s3h: 'Pégalo aquí', s3p: 'Pega lo copiado y pulsa Añadir. Repite con cada servicio; se van sumando.',
+      pasteAria: 'Pegar captura', pastePh: 'Pega aquí la captura (o una lista de títulos, uno por línea)',
+      add: 'Añadir', example: 'Probar con un ejemplo',
+      s4h: 'Importa en Letterboxd',
+      s4p: 'Descarga el CSV, ve a tu watchlist en <a href="https://letterboxd.com/" target="_blank" rel="noopener">letterboxd.com</a> y usa la opción de importar. Antes de confirmar, Letterboxd te enseña cómo ha emparejado cada título: revisa los que salgan mal.',
+      s4help: 'Ayuda de Letterboxd sobre importar',
+      toExport: 'películas para exportar', ofTitles: function (n) { return 'de ' + n + ' títulos'; }, nSeries: function (n) { return n + (n === 1 ? ' serie' : ' series'); },
+      search: 'Buscar título', showSeries: 'Mostrar series', dl: 'Descargar CSV', copyCsv: 'Copiar CSV', clear: 'Vaciar', clearSure: '¿Seguro? Pulsa otra vez',
+      allChk: 'Marcar todas las visibles', thTitle: 'Título', thYear: 'Año', thType: 'Tipo', thWhere: 'Dónde estaba',
+      footNote: 'El año es opcional, pero ayuda a Letterboxd a acertar con títulos repetidos (remakes, títulos genéricos). Las series vienen desmarcadas porque Letterboxd es solo de cine.',
+      emptyH: 'Todavía no hay títulos', emptyP: 'Captura tu primera lista con el marcador y pégala a la izquierda, o pulsa “Probar con un ejemplo”.',
+      noMatchH: 'Nada que mostrar', noMatchP: 'Ningún título coincide con el filtro.',
+      kUnknown: '¿?', kFilm: 'Película', kSeries: 'Serie',
+      exportX: function (t) { return 'Exportar ' + t; }, titleL: 'Título', yearL: 'Año', typeL: 'Tipo', remove: 'Quitar de la lista', removeX: function (t) { return 'Quitar ' + t; },
+      bmNoClick: 'Este botón no se pulsa aquí: arrástralo a la barra de marcadores.', bmCopied: 'Código del marcador copiado.', bmCopyFail: 'No se ha podido copiar. Arrastra el botón a la barra de marcadores.',
+      badPaste: 'No entiendo lo pegado. Copia de nuevo desde el panel del marcador.', nothing: 'No hay nada que añadir.',
+      addedMsg: function (src, a, d) { return src + ': ' + a + ' nuevos' + (d ? ', ' + d + ' ya estaban' : '') + '.'; },
+      exLoaded: 'Ejemplo cargado. Bórralo con “Vaciar” cuando quieras.', exNetflix: 'Ejemplo Netflix', exFilmin: 'Ejemplo Filmin',
+      cleared: 'Lista vaciada.', csvCopied: 'CSV copiado.', copyFail: 'No se ha podido copiar.',
+      dlDone: 'CSV descargado. Súbelo desde tu watchlist en Letterboxd.', dlCancel: 'Descarga cancelada.',
+      dlFail: 'No se ha podido descargar aquí. Usa “Copiar CSV” y guárdalo como .csv.', dlNA: 'La descarga no está disponible en esta vista. Usa “Copiar CSV”.'
+    }
+  };
+  function T(k) { return (STR[lang] || STR.en)[k]; }
+
   function chip(txt, cls) { var s = document.createElement('span'); s.className = 'chip' + (cls ? ' ' + cls : ''); s.textContent = txt; return s; }
 
   function visible() {
@@ -625,20 +720,20 @@ function lbxdGrab() {
       if (!it.on) tr.className = 'off';
       var c0 = document.createElement('td');
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = it.on; cb.id = 'on-' + it.id;
-      cb.setAttribute('aria-label', 'Exportar ' + it.title);
+      cb.setAttribute('aria-label', T('exportX')(it.title));
       cb.onchange = function () { it.on = cb.checked; save(); render(); };
       c0.appendChild(cb);
       var c1 = document.createElement('td'); c1.className = 't';
-      var ti = document.createElement('input'); ti.type = 'text'; ti.value = it.title; ti.id = 'ti-' + it.id; ti.setAttribute('aria-label', 'Título');
+      var ti = document.createElement('input'); ti.type = 'text'; ti.value = it.title; ti.id = 'ti-' + it.id; ti.setAttribute('aria-label', T('titleL'));
       ti.onchange = function () { it.title = ti.value.trim() || it.title; save(); };
       c1.appendChild(ti);
       var c2 = document.createElement('td'); c2.className = 'y';
-      var yi = document.createElement('input'); yi.type = 'number'; yi.min = 1888; yi.max = 2100; yi.placeholder = '—'; yi.value = it.year || ''; yi.id = 'yr-' + it.id; yi.setAttribute('aria-label', 'Año');
+      var yi = document.createElement('input'); yi.type = 'number'; yi.min = 1888; yi.max = 2100; yi.placeholder = '—'; yi.value = it.year || ''; yi.id = 'yr-' + it.id; yi.setAttribute('aria-label', T('yearL'));
       yi.onchange = function () { it.year = yi.value; save(); };
       c2.appendChild(yi);
       var c3 = document.createElement('td'); c3.className = 'k';
-      var sel = document.createElement('select'); sel.id = 'k-' + it.id; sel.setAttribute('aria-label', 'Tipo');
-      [['', '¿?'], ['pelicula', 'Película'], ['serie', 'Serie']].forEach(function (o) {
+      var sel = document.createElement('select'); sel.id = 'k-' + it.id; sel.setAttribute('aria-label', T('typeL'));
+      [['', T('kUnknown')], ['pelicula', T('kFilm')], ['serie', T('kSeries')]].forEach(function (o) {
         var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (it.kind === o[0]) op.selected = true; sel.appendChild(op);
       });
       sel.onchange = function () { it.kind = sel.value; it.on = sel.value !== 'serie'; save(); render(); };
@@ -647,21 +742,22 @@ function lbxdGrab() {
       var sw = document.createElement('div'); sw.className = 'srcs'; c4.appendChild(sw);
       it.sources.forEach(function (s) { sw.appendChild(chip(s)); });
       var c5 = document.createElement('td');
-      var del = document.createElement('button'); del.type = 'button'; del.className = 'ghost'; del.textContent = '×'; del.title = 'Quitar de la lista';
-      del.setAttribute('aria-label', 'Quitar ' + it.title);
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'ghost'; del.textContent = '×'; del.title = T('remove');
+      del.setAttribute('aria-label', T('removeX')(it.title));
       del.onclick = function () { items = items.filter(function (x) { return x !== it; }); save(); render(); };
       c5.appendChild(del);
       tr.append(c0, c1, c2, c3, c4, c5);
       tb.appendChild(tr);
     });
-    $('empty').style.display = items.length ? 'none' : 'block';
-    if (items.length && !vis.length) { $('empty').style.display = 'block'; $('empty').innerHTML = '<strong>Nada que mostrar</strong>Ningún título coincide con el filtro.'; }
-    else $('empty').innerHTML = '<strong>Todavía no hay títulos</strong>Captura tu primera lista con el marcador y pégala a la izquierda, o pulsa “Probar con un ejemplo”.';
+    var noMatch = items.length && !vis.length;
+    $('empty').style.display = (!items.length || noMatch) ? 'block' : 'none';
+    $('emptyH').textContent = T(noMatch ? 'noMatchH' : 'emptyH');
+    $('emptyP').textContent = T(noMatch ? 'noMatchP' : 'emptyP');
 
     var sel = items.filter(function (i) { return i.on; }).length;
     var nSer = items.filter(function (i) { return i.kind === 'serie'; }).length;
     $('nSel').textContent = sel;
-    $('nInfo').textContent = items.length ? 'de ' + items.length + ' títulos' + (nSer ? ' · ' + nSer + (nSer === 1 ? ' serie' : ' series') : '') : '';
+    $('nInfo').textContent = items.length ? T('ofTitles')(items.length) + (nSer ? ' · ' + T('nSeries')(nSer) : '') : '';
     var counts = {};
     items.forEach(function (i) { i.sources.forEach(function (s) { counts[s] = (counts[s] || 0) + 1; }); });
     var sc = $('srcChips'); sc.textContent = '';
@@ -677,27 +773,44 @@ function lbxdGrab() {
   }
   function msg(id, txt, cls) { var m = $(id); m.textContent = txt; m.className = 'msg ' + (cls || ''); }
 
-  /* Marcador */
-  var bmCode = 'javascript:' + encodeURIComponent('(' + lbxdGrab.toString() + ')();void 0');
-  $('bmLink').href = bmCode;
-  $('bmLink').addEventListener('click', function (e) { e.preventDefault(); msg('addMsg', 'Este botón no se pulsa aquí: arrástralo a la barra de marcadores.', ''); });
+  var bmCode = '';
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = T(e.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (e) { e.innerHTML = T(e.getAttribute('data-i18n-html')); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (e) { e.setAttribute('placeholder', T(e.getAttribute('data-i18n-ph'))); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (e) { e.setAttribute('aria-label', T(e.getAttribute('data-i18n-aria'))); });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (e) { e.setAttribute('title', T(e.getAttribute('data-i18n-title'))); });
+    $('langEn').setAttribute('aria-pressed', lang === 'en');
+    $('langEs').setAttribute('aria-pressed', lang === 'es');
+    bmCode = 'javascript:' + encodeURIComponent('(' + lbxdGrab.toString().replace('__LANG__', lang) + ')();void 0');
+    $('bmLink').href = bmCode;
+    clearArmed = false;
+    $('addMsg').textContent = ''; $('outMsg').textContent = '';
+    render();
+  }
+  function setLang(l) { lang = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) {} applyLang(); }
+  $('langEn').onclick = function () { setLang('en'); };
+  $('langEs').onclick = function () { setLang('es'); };
+
+  $('bmLink').addEventListener('click', function (e) { e.preventDefault(); msg('addMsg', T('bmNoClick'), ''); });
   $('copyBm').onclick = function () {
-    navigator.clipboard.writeText(bmCode).then(function () { msg('addMsg', 'Código del marcador copiado.', 'ok'); }, function () { msg('addMsg', 'No se ha podido copiar. Arrastra el botón a la barra de marcadores.', 'err'); });
+    navigator.clipboard.writeText(bmCode).then(function () { msg('addMsg', T('bmCopied'), 'ok'); }, function () { msg('addMsg', T('bmCopyFail'), 'err'); });
   };
 
   $('addBtn').onclick = function () {
     var p;
-    try { p = parsePaste($('paste').value); } catch (e) { msg('addMsg', 'No entiendo lo pegado. Copia de nuevo desde el panel del marcador.', 'err'); return; }
-    if (!p || !p.list.length) { msg('addMsg', 'No hay nada que añadir.', 'err'); return; }
+    try { p = parsePaste($('paste').value); } catch (e) { msg('addMsg', T('badPaste'), 'err'); return; }
+    if (!p || !p.list.length) { msg('addMsg', T('nothing'), 'err'); return; }
     var r = merge(p.list, p.source);
     $('paste').value = '';
-    msg('addMsg', p.source + ': ' + r.added + ' nuevos' + (r.dup ? ', ' + r.dup + ' ya estaban' : '') + '.', 'ok');
+    msg('addMsg', T('addedMsg')(p.source, r.added, r.dup), 'ok');
     render();
   };
   $('exampleBtn').onclick = function () {
-    merge([{ t: 'Aftersun', k: 'pelicula' }, { t: 'Perfect Days', k: 'pelicula' }, { t: 'La sociedad de la nieve', k: 'pelicula' }], 'Ejemplo Netflix');
-    merge([{ t: 'Perfect Days', k: 'pelicula' }, { t: 'As bestas', k: 'pelicula' }, { t: 'Fleabag', k: 'serie' }], 'Ejemplo Filmin');
-    msg('addMsg', 'Ejemplo cargado. Bórralo con “Vaciar” cuando quieras.', 'ok');
+    merge([{ t: 'Aftersun', k: 'pelicula' }, { t: 'Perfect Days', k: 'pelicula' }, { t: 'Society of the Snow', k: 'pelicula' }], T('exNetflix'));
+    merge([{ t: 'Perfect Days', k: 'pelicula' }, { t: 'The Beasts', k: 'pelicula' }, { t: 'Fleabag', k: 'serie' }], T('exFilmin'));
+    msg('addMsg', T('exLoaded'), 'ok');
     render();
   };
   $('q').oninput = render;
@@ -707,16 +820,16 @@ function lbxdGrab() {
   var clearArmed = false, clearTimer;
   $('clearBtn').onclick = function () {
     if (!clearArmed) {
-      clearArmed = true; $('clearBtn').textContent = '¿Seguro? Pulsa otra vez';
-      clearTimer = setTimeout(function () { clearArmed = false; $('clearBtn').textContent = 'Vaciar'; }, 3500);
+      clearArmed = true; $('clearBtn').textContent = T('clearSure');
+      clearTimer = setTimeout(function () { clearArmed = false; $('clearBtn').textContent = T('clear'); }, 3500);
       return;
     }
-    clearTimeout(clearTimer); clearArmed = false; $('clearBtn').textContent = 'Vaciar';
-    items = []; save(); render(); msg('outMsg', 'Lista vaciada.', '');
+    clearTimeout(clearTimer); clearArmed = false; $('clearBtn').textContent = T('clear');
+    items = []; save(); render(); msg('outMsg', T('cleared'), '');
   };
 
   $('copyCsv').onclick = function () {
-    navigator.clipboard.writeText(csv()).then(function () { msg('outMsg', 'CSV copiado.', 'ok'); }, function () { msg('outMsg', 'No se ha podido copiar.', 'err'); });
+    navigator.clipboard.writeText(csv()).then(function () { msg('outMsg', T('csvCopied'), 'ok'); }, function () { msg('outMsg', T('copyFail'), 'err'); });
   };
 
   var dlApi = null;
@@ -724,21 +837,21 @@ function lbxdGrab() {
     window.claude.use('downloads').then(function (d) { dlApi = d; }, function () {});
   }
   $('dlBtn').onclick = function () {
-    var data = csv(), name = 'watchlist-letterboxd.csv';
+    var data = csv(), name = 'boxd-bridge-watchlist.csv';
     if (dlApi) {
-      dlApi.save({ filename: name, data: data }).then(function () { msg('outMsg', 'CSV descargado. Súbelo desde tu watchlist en Letterboxd.', 'ok'); },
-        function (e) { msg('outMsg', e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se ha podido descargar aquí. Usa “Copiar CSV” y guárdalo como .csv.', e && e.code === 'declined' ? '' : 'err'); });
+      dlApi.save({ filename: name, data: data }).then(function () { msg('outMsg', T('dlDone'), 'ok'); },
+        function (e) { var dec = e && e.code === 'declined'; msg('outMsg', T(dec ? 'dlCancel' : 'dlFail'), dec ? '' : 'err'); });
       return;
     }
-    if (window.claude) { msg('outMsg', 'La descarga no está disponible en esta vista. Usa “Copiar CSV”.', 'err'); return; }
+    if (window.claude) { msg('outMsg', T('dlNA'), 'err'); return; }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    msg('outMsg', 'CSV descargado. Súbelo desde tu watchlist en Letterboxd.', 'ok');
+    msg('outMsg', T('dlDone'), 'ok');
   };
 
   load();
-  render();
+  applyLang();
 })();
 </script>
 </body>
