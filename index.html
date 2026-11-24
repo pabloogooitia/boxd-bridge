@@ -43,6 +43,21 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body)
 a { color: var(--teal); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 22px; }
+.views { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.views button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--muted); font: 600 15px var(--font-display); padding: 10px 14px; }
+.views button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.fl { display: block; font: 600 13px var(--font-body); color: var(--ink); margin: 10px 0 4px; }
+.svcboxes { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+table.wt td.c, table.wt th.c { text-align: center; width: 84px; }
+.cell { min-width: 44px; padding: 3px 8px; font: 600 14px var(--font-mono); border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--muted); }
+.cell.yes { background: var(--accent); color: var(--accent-ink); }
+.cell.myes { border: 1.5px dashed var(--accent); color: var(--accent); background: transparent; }
+.cell.mno { border: 1.5px dashed var(--danger); color: var(--danger); }
+.cell.unk { color: var(--line); }
+td.when { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.ft a { color: var(--ink); text-decoration: none; }
+td.ft a:hover { text-decoration: underline; }
+.attrib { font-size: 12px; }
 header.top { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .lang button { border: 0; border-radius: 0; padding: 6px 12px; font: 600 13px var(--font-mono); background: transparent; color: var(--muted); }
@@ -65,7 +80,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.ghost { border-color: transparent; background: transparent; color: var(--muted); }
 button.danger { color: var(--danger); }
 button:disabled { opacity: .5; cursor: default; }
-textarea, input[type="text"], input[type="search"], input[type="number"], select {
+textarea, input[type="text"], input[type="password"], input[type="search"], input[type="number"], select {
   font: 14px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; width: 100%;
 }
 textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); font-size: 12px; }
@@ -110,89 +125,176 @@ code { font-family: var(--font-mono); font-size: 12.5px; background: var(--chip)
     </div>
   </header>
 
-  <div class="layout">
-    <aside class="panel" data-i18n-aria="stepsAria">
-      <div class="step">
-        <div class="num">1</div>
-        <div>
-          <h2 data-i18n="s1h"></h2>
-          <p data-i18n="s1p"></p>
-          <a class="bm" id="bmLink" href="#" data-i18n-title="bmTitle">🎞 <span data-i18n="bmLabel"></span></a>
-          <div class="row" style="margin-top:8px">
-            <button type="button" id="copyBm" class="ghost" data-i18n="copyBm"></button>
-          </div>
-          <p class="note" data-i18n="s1note"></p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="num">2</div>
-        <div>
-          <h2 data-i18n="s2h"></h2>
-          <p data-i18n="s2p"></p>
-          <ul>
-            <li><strong>Netflix</strong>: <span data-i18n="svcNetflix"></span> (<code>netflix.com/browse/my-list</code>)</li>
-            <li><strong>Prime Video</strong>: <span data-i18n="svcPrime"></span></li>
-            <li><strong>HBO Max</strong>: <span data-i18n="svcMax"></span></li>
-            <li><strong>Disney+</strong>: <span data-i18n="svcDisney"></span></li>
-            <li><strong>Filmin</strong>: <span data-i18n="svcFilmin"></span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="step">
-        <div class="num">3</div>
-        <div>
-          <h2 data-i18n="s3h"></h2>
-          <p data-i18n="s3p"></p>
-          <textarea id="paste" data-i18n-aria="pasteAria" data-i18n-ph="pastePh"></textarea>
-          <div class="row" style="margin-top:8px">
-            <button type="button" class="primary" id="addBtn" data-i18n="add"></button>
-            <button type="button" class="ghost" id="exampleBtn" data-i18n="example"></button>
-          </div>
-          <div class="msg" id="addMsg" role="status"></div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="num">4</div>
-        <div>
-          <h2 data-i18n="s4h"></h2>
-          <p data-i18n-html="s4p"></p>
-          <p class="note" style="margin-top:6px"><a href="https://letterboxd.com/about/importing-data/" target="_blank" rel="noopener" data-i18n="s4help"></a></p>
-        </div>
-      </div>
-    </aside>
+  <nav class="views" data-i18n-aria="viewsAria">
+    <button type="button" id="tabImport" data-i18n="tabImport"></button>
+    <button type="button" id="tabWhere" data-i18n="tabWhere"></button>
+  </nav>
 
-    <main class="panel" data-i18n-aria="listAria">
-      <div class="summary">
-        <span class="big" id="nSel">0</span>
-        <span data-i18n="toExport"></span>
-        <span class="note" id="nInfo"></span>
-      </div>
-      <div class="row" id="srcChips"></div>
-      <div class="toolbar">
-        <div class="filters">
-          <input type="search" id="q" data-i18n-ph="search" data-i18n-aria="search">
-          <label class="check"><input type="checkbox" id="showSeries"> <span data-i18n="showSeries"></span></label>
+  <section id="viewImport">
+    <div class="layout">
+      <aside class="panel" data-i18n-aria="stepsAria">
+        <div class="step">
+          <div class="num">1</div>
+          <div>
+            <h2 data-i18n="s1h"></h2>
+            <p data-i18n="s1p"></p>
+            <a class="bm" id="bmLink" href="#" data-i18n-title="bmTitle">🎞 <span data-i18n="bmLabel"></span></a>
+            <div class="row" style="margin-top:8px">
+              <button type="button" id="copyBm" class="ghost" data-i18n="copyBm"></button>
+            </div>
+            <p class="note" data-i18n="s1note"></p>
+          </div>
         </div>
-        <div class="row">
-          <button type="button" class="primary" id="dlBtn" data-i18n="dl"></button>
-          <button type="button" id="copyCsv" data-i18n="copyCsv"></button>
-          <button type="button" class="ghost danger" id="clearBtn" data-i18n="clear"></button>
+        <div class="step">
+          <div class="num">2</div>
+          <div>
+            <h2 data-i18n="s2h"></h2>
+            <p data-i18n="s2p"></p>
+            <ul>
+              <li><strong>Netflix</strong>: <span data-i18n="svcNetflix"></span> (<code>netflix.com/browse/my-list</code>)</li>
+              <li><strong>Prime Video</strong>: <span data-i18n="svcPrime"></span></li>
+              <li><strong>HBO Max</strong>: <span data-i18n="svcMax"></span></li>
+              <li><strong>Disney+</strong>: <span data-i18n="svcDisney"></span></li>
+              <li><strong>Filmin</strong>: <span data-i18n="svcFilmin"></span></li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <div class="msg" id="outMsg" role="status"></div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr>
-            <th style="width:36px"><input type="checkbox" id="allChk" data-i18n-aria="allChk" checked></th>
-            <th data-i18n="thTitle"></th><th data-i18n="thYear"></th><th data-i18n="thType"></th><th data-i18n="thWhere"></th><th style="width:40px"></th>
-          </tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-        <div class="empty" id="empty"><strong id="emptyH"></strong><span id="emptyP"></span></div>
-      </div>
-      <p class="note" data-i18n="footNote"></p>
-    </main>
-  </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div>
+            <h2 data-i18n="s3h"></h2>
+            <p data-i18n="s3p"></p>
+            <textarea id="paste" data-i18n-aria="pasteAria" data-i18n-ph="pastePh"></textarea>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="primary" id="addBtn" data-i18n="add"></button>
+              <button type="button" class="ghost" id="exampleBtn" data-i18n="example"></button>
+            </div>
+            <div class="msg" id="addMsg" role="status"></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <div>
+            <h2 data-i18n="s4h"></h2>
+            <p data-i18n-html="s4p"></p>
+            <p class="note" style="margin-top:6px"><a href="https://letterboxd.com/about/importing-data/" target="_blank" rel="noopener" data-i18n="s4help"></a></p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel" data-i18n-aria="listAria">
+        <div class="summary">
+          <span class="big" id="nSel">0</span>
+          <span data-i18n="toExport"></span>
+          <span class="note" id="nInfo"></span>
+        </div>
+        <div class="row" id="srcChips"></div>
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" id="q" data-i18n-ph="search" data-i18n-aria="search">
+            <label class="check"><input type="checkbox" id="showSeries"> <span data-i18n="showSeries"></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="primary" id="dlBtn" data-i18n="dl"></button>
+            <button type="button" id="copyCsv" data-i18n="copyCsv"></button>
+            <button type="button" class="ghost danger" id="clearBtn" data-i18n="clear"></button>
+          </div>
+        </div>
+        <div class="msg" id="outMsg" role="status"></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th style="width:36px"><input type="checkbox" id="allChk" data-i18n-aria="allChk" checked></th>
+              <th data-i18n="thTitle"></th><th data-i18n="thYear"></th><th data-i18n="thType"></th><th data-i18n="thWhere"></th><th style="width:40px"></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty" id="empty"><strong id="emptyH"></strong><span id="emptyP"></span></div>
+        </div>
+        <p class="note" data-i18n="footNote"></p>
+      </main>
+    </div>
+  </section>
+
+  <section id="viewWhere" hidden>
+    <div class="layout">
+      <aside class="panel" data-i18n-aria="stepsAria">
+        <div class="step">
+          <div class="num">1</div>
+          <div>
+            <h2 data-i18n="w1h"></h2>
+            <p data-i18n-html="w1p"></p>
+            <label class="fl" for="tmdbKey" data-i18n="wKey"></label>
+            <input type="password" id="tmdbKey" autocomplete="off" spellcheck="false" data-i18n-ph="wKeyPh">
+            <div class="row" style="margin-top:8px">
+              <label class="fl" for="region" data-i18n="wRegion" style="margin:0"></label>
+              <select id="region" style="width:auto"></select>
+            </div>
+            <p class="fl" data-i18n="wServices" style="margin-top:10px"></p>
+            <div id="svcBoxes" class="svcboxes"></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div>
+            <h2 data-i18n="w2h"></h2>
+            <p data-i18n-html="w2p"></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div>
+            <h2 data-i18n="s3h"></h2>
+            <textarea id="wPaste" data-i18n-aria="pasteAria" data-i18n-ph="wPastePh"></textarea>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="primary" id="wAddBtn" data-i18n="add"></button>
+              <button type="button" class="ghost" id="wExampleBtn" data-i18n="example"></button>
+            </div>
+            <div class="msg" id="wAddMsg" role="status"></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <div>
+            <h2 data-i18n="w4h"></h2>
+            <p data-i18n="w4p"></p>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="primary" id="checkBtn" data-i18n="wCheck"></button>
+              <button type="button" class="ghost" id="recheckBtn" data-i18n="wRecheck"></button>
+            </div>
+            <div class="msg" id="checkMsg" role="status"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel" data-i18n-aria="wListAria">
+        <div class="summary">
+          <span class="big" id="wN">0</span>
+          <span data-i18n="wAvail"></span>
+          <span class="note" id="wInfo"></span>
+        </div>
+        <div class="row" id="wChips"></div>
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" id="wq" data-i18n-ph="search" data-i18n-aria="search">
+            <label class="check"><input type="checkbox" id="wOnlyAvail" checked> <span data-i18n="wOnly"></span></label>
+          </div>
+          <div class="row">
+            <button type="button" class="ghost danger" id="wClearBtn" data-i18n="clear"></button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="wt">
+            <thead><tr id="wHead"></tr></thead>
+            <tbody id="wBody"></tbody>
+          </table>
+          <div class="empty" id="wEmpty"><strong id="wEmptyH"></strong><span id="wEmptyP"></span></div>
+        </div>
+        <p class="note" data-i18n="wLegend"></p>
+        <p class="note attrib" data-i18n="wAttrib"></p>
+      </main>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -206,7 +308,8 @@ function lbxdGrab() {
     diag: 'Copiar diagnóstico', diagOk: 'Diagnóstico copiado. Pégaselo a quien mantenga el capturador.', copyFail: 'No se ha podido copiar.',
     close: 'Cerrar', series: ' marcados como serie', paste: '. Cópialo y pégalo en Boxd Bridge.', serieTag: '  · serie',
     copy: 'Copiar para Boxd Bridge', dlHere: 'Descargar CSV solo de aquí', copied: 'Copiado. Pégalo en Boxd Bridge.',
-    manual: 'No se ha podido copiar solo. Selecciona y copia este texto:'
+    manual: 'No se ha podido copiar solo. Selecciona y copia este texto:',
+    lbxWrong: 'Abre tu watchlist (letterboxd.com/usuario/watchlist/) y vuelve a pulsar el marcador.', lbxPage: 'Leyendo página ', lbxIds: 'Buscando IDs de TMDB… ', films: ' películas'
   } : {
     grabbing: 'Grabbing ', myList: ' · My List', scrolling: 'Scrolling the page to load the whole list…',
     stop: 'Stop and use what loaded', paging: 'Stepping through the row… ', titles: ' titles', loading: 'Loading… ', found: ' titles found',
@@ -214,11 +317,13 @@ function lbxdGrab() {
     diag: 'Copy diagnostics', diagOk: 'Diagnostics copied. Send them to whoever maintains the grabber.', copyFail: 'Could not copy.',
     close: 'Close', series: ' marked as series', paste: '. Copy them and paste into Boxd Bridge.', serieTag: '  · series',
     copy: 'Copy for Boxd Bridge', dlHere: 'Download CSV for this service only', copied: 'Copied. Paste it into Boxd Bridge.',
-    manual: 'Could not copy automatically. Select and copy this text:'
+    manual: 'Could not copy automatically. Select and copy this text:',
+    lbxWrong: 'Open your watchlist (letterboxd.com/username/watchlist/) and click the bookmark again.', lbxPage: 'Reading page ', lbxIds: 'Looking up TMDB IDs… ', films: ' films'
   };
   if (window.__lbxdPanel) { try { window.__lbxdPanel.remove(); } catch (e) {} }
   var H = location.hostname;
   var SV = [
+    { name: 'Letterboxd', host: /(^|\.)letterboxd\.com$/, lbx: true, re: /\/film\/([^/?#]+)/ },
     { name: 'Netflix', host: /(^|\.)netflix\.com$/, re: /(?:\/(?:title|watch)\/|[?&]jbv=)(\d+)/, section: /^(mi lista|my list)\b/i },
     { name: 'Prime Video', host: /(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/, re: /\/detail\/(?:[^/]+\/)?([A-Z0-9]{8,})/i },
     { name: 'HBO Max', host: /(^|\.)(hbomax\.com|max\.com)$/, re: /\/(movie|show|series|feature|mini-series)\/(?:[^/]+\/)?([0-9a-f-]{8,})/i },
@@ -437,6 +542,7 @@ function lbxdGrab() {
   stopB.onclick = function () { stopped = true; };
 
   (async function () {
+    if (svc && svc.lbx) { await lbxRun(); return; }
     if (svc && svc.section) secRoot = sectionRoot(svc.section);
     if (secRoot) {
       head.textContent = S.grabbing + sourceName + S.myList;
@@ -489,6 +595,74 @@ function lbxdGrab() {
     finish(res);
   })();
 
+  function lbxExtract(doc) {
+    var bySlug = {}, out = [];
+    doc.querySelectorAll('[data-film-slug], [data-item-slug], [data-target-link*="/film/"], [data-item-link*="/film/"]').forEach(function (e) {
+      var slug = e.getAttribute('data-film-slug') || e.getAttribute('data-item-slug') || '';
+      if (!slug) {
+        var l = e.getAttribute('data-target-link') || e.getAttribute('data-item-link') || '';
+        var mm = l.match(/\/film\/([^/?#]+)/); if (mm) slug = mm[1];
+      }
+      if (!slug) return;
+      var name = e.getAttribute('data-item-full-display-name') || e.getAttribute('data-item-name') || e.getAttribute('data-film-name') || '';
+      if (!name) { var im = e.querySelector('img[alt]'); if (im) name = im.getAttribute('alt') || ''; }
+      var y = e.getAttribute('data-film-release-year') || '';
+      var ym = name.match(/^(.*)\s+\((\d{4})\)$/); if (ym) { name = ym[1]; if (!y) y = ym[2]; }
+      name = name.replace(/^poster for\s+/i, '').trim();
+      var ex = bySlug[slug];
+      if (ex) { if (!ex.t && name) ex.t = name; if (!ex.y && y) ex.y = y; return; }
+      var it = { slug: slug, t: name, y: y, k: 'pelicula' };
+      bySlug[slug] = it; out.push(it);
+    });
+    return out;
+  }
+  async function lbxRun() {
+    var m = location.pathname.match(/^(\/[^/]+\/(?:watchlist|list\/[^/]+|films|likes\/films))(?:\/|$)/);
+    if (!m) { finish([]); status.textContent = S.lbxWrong; return; }
+    var base = m[1], acc = {}, order = [];
+    var add = function (arr) { var n = 0; arr.forEach(function (it) { if (!acc[it.slug]) { acc[it.slug] = it; order.push(it); n++; } }); return n; };
+    for (var pg = 1; pg <= 200 && !stopped; pg++) {
+      status.textContent = S.lbxPage + pg + '… ' + order.length + S.films;
+      var doc = null;
+      try {
+        var res = await fetch(base + (pg > 1 ? '/page/' + pg + '/' : '/'), { credentials: 'include' });
+        if (!res.ok) break;
+        doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      } catch (e) { doc = null; }
+      if (!doc) { if (pg === 1) add(lbxExtract(document)); break; }
+      if (add(lbxExtract(doc)) === 0) break;
+      await sleep(250);
+    }
+    var idx = 0, done = 0;
+    async function worker() {
+      while (idx < order.length && !stopped) {
+        var it = order[idx++];
+        try {
+          var r = await fetch('/film/' + it.slug + '/', { credentials: 'include' });
+          if (r.status === 429) { await sleep(3000); r = await fetch('/film/' + it.slug + '/', { credentials: 'include' }); }
+          if (r.ok) {
+            var html = await r.text();
+            var a = html.match(/data-tmdb-id="(\d+)"/), b = html.match(/data-tmdb-type="(\w+)"/);
+            if (a) it.tmdb = a[1];
+            if (b) it.tt = b[1];
+            if (!it.t || !it.y) {
+              var og = html.match(/<meta property="og:title" content="([^"]+)"/);
+              if (og) {
+                var tx = og[1].replace(/&amp;/g, '&').replace(/&#039;/g, "'").replace(/&quot;/g, '"');
+                var oy = tx.match(/^(.*)\s+\((\d{4})\)$/);
+                if (oy) { if (!it.t) it.t = oy[1]; if (!it.y) it.y = oy[2]; } else if (!it.t) it.t = tx;
+              }
+            }
+          }
+        } catch (e) {}
+        done++;
+        status.textContent = S.lbxIds + done + '/' + order.length;
+        await sleep(120);
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
+    finish(order.filter(function (i) { return i.t; }).map(function (i) { if (!i.y) delete i.y; return i; }));
+  }
   function csvOf(items) {
     var q = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
     return 'Title,Year\n' + items.filter(function (i) { return i.k !== 'serie'; }).map(function (i) { return q(i.t) + ',' + (i.y || ''); }).join('\n') + '\n';
@@ -521,7 +695,8 @@ function lbxdGrab() {
     status.style.color = '#94a5a8';
     status.textContent = items.length + S.titles + (nSer ? ' (' + nSer + S.series + ')' : '') + S.paste;
     items.forEach(function (i) { list.appendChild(el('li', i.t + (i.y ? ' (' + i.y + ')' : '') + (i.k === 'serie' ? S.serieTag : ''))); });
-    var payload = 'LBXD1' + JSON.stringify({ source: sourceName, at: new Date().toISOString(), items: items });
+    var isLbx = !!(svc && svc.lbx);
+    var payload = 'LBXD1' + JSON.stringify({ source: sourceName, kind: isLbx ? 'lbx' : 'stream', at: new Date().toISOString(), items: items });
     var cp = btn(S.copy, true);
     var dl = btn(S.dlHere, false);
     var cl = btn(S.close, false);
@@ -545,7 +720,7 @@ function lbxdGrab() {
     cl.onclick = function () { panel.remove(); };
     var dg2 = el('button', S.diag, { background: 'transparent', border: '0', color: '#94a5a8', font: '12px system-ui, sans-serif', textDecoration: 'underline', cursor: 'pointer', padding: '0', alignSelf: 'flex-start' });
     dg2.onclick = function () { copyText(diag(), function (ok) { info.textContent = ok ? S.diagOk : S.copyFail; }); };
-    rowB.append(cp, dl, cl);
+    if (isLbx) rowB.append(cp, cl); else rowB.append(cp, dl, cl);
     panel.appendChild(dg2);
     panel.appendChild(info);
   }
@@ -616,7 +791,7 @@ function lbxdGrab() {
     txt = txt.trim();
     if (!txt) return null;
     var m = txt.match(/LBXD1(\{[\s\S]*\})/);
-    if (m) { var d = JSON.parse(m[1]); return { source: d.source, list: d.items || [] }; }
+    if (m) { var d = JSON.parse(m[1]); return { source: d.source, kind: d.kind || (d.source === 'Letterboxd' ? 'lbx' : 'stream'), list: d.items || [] }; }
     if (/^[\[{]/.test(txt)) {
       var j = JSON.parse(txt);
       return { source: j.source || 'Manual', list: Array.isArray(j) ? j : (j.items || []) };
@@ -639,7 +814,7 @@ function lbxdGrab() {
   try { lang = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) {}
   var STR = {
     en: {
-      lede: 'Collect your “watch later” lists from Netflix, Prime Video, HBO Max, Disney+ and Filmin, merge duplicates and get a CSV you can import into your Letterboxd watchlist in one go.',
+      lede: 'Move films between your streaming services and Letterboxd: send your “watch later” lists from Netflix, Prime Video, HBO Max, Disney+ and Filmin to your Letterboxd watchlist, or see which films on your watchlist you can already stream.',
       stepsAria: 'Steps', listAria: 'Combined list',
       s1h: 'Install the grabber', s1p: 'Drag this button to your bookmarks bar. You only need to do this once.',
       bmTitle: 'Drag me to the bookmarks bar', bmLabel: 'Grab list', copyBm: 'Copy bookmark code',
@@ -667,9 +842,34 @@ function lbxdGrab() {
       cleared: 'List cleared.', csvCopied: 'CSV copied.', copyFail: 'Could not copy.',
       dlDone: 'CSV downloaded. Upload it from your watchlist on Letterboxd.', dlCancel: 'Download cancelled.',
       dlFail: 'Couldn’t download here. Use “Copy CSV” and save it as a .csv file.', dlNA: 'Downloads aren’t available in this view. Use “Copy CSV”.'
+    ,
+      viewsAria: 'Mode', tabImport: 'Streaming → Letterboxd', tabWhere: 'Letterboxd → Streaming',
+      w1h: 'Your setup',
+      w1p: 'Availability comes from JustWatch through the TMDB API. Get a free API key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (you need a free TMDB account) and paste it here. It stays in this browser.',
+      wKey: 'TMDB API key or read access token', wKeyPh: 'Paste your TMDB key', wRegion: 'Country', wServices: 'Services you pay for',
+      w2h: 'Grab your Letterboxd watchlist',
+      w2p: 'Use the same “Grab list” bookmark from the other tab. Open <code>letterboxd.com/yourname/watchlist/</code> and click it: it reads every page and the TMDB ID of each film.',
+      wPastePh: 'Paste the Letterboxd capture here', w4h: 'Check availability', w4p: 'Looks up each film once. Use “Check again” to refresh everything; availability changes every month.',
+      wCheck: 'Check availability', wRecheck: 'Check again', wListAria: 'Where to watch your watchlist',
+      wAvail: 'films available on your services', wOf: function (n) { return 'of ' + n + ' in your watchlist'; }, wPending: function (n) { return n + ' not checked yet'; },
+      wOnly: 'Only films on my services',
+      wLegend: 'Tap a cell to correct it when JustWatch is wrong: dashed means marked by you. Your marks stay when you check again.',
+      wAttrib: 'Availability data from JustWatch, via TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
+      thFilm: 'Film', thChecked: 'Checked',
+      wEmptyH: 'No watchlist yet', wEmptyP: 'Grab your Letterboxd watchlist with the bookmark and paste it on the left, or click “Try an example”.',
+      wNoAvailH: 'Nothing on your services', wNoAvailP: 'None of the checked films is on the services you selected. Untick “Only films on my services” to see the full list.',
+      wNotLbx: 'That capture isn’t a Letterboxd watchlist. Paste it in the “Streaming → Letterboxd” tab.',
+      wIsLbx: 'That’s a Letterboxd watchlist. Paste it in the “Letterboxd → Streaming” tab.',
+      wAdded: function (a, d) { return 'Letterboxd: ' + a + ' new' + (d ? ', ' + d + ' already there' : '') + '.'; },
+      wNoKey: 'Paste your TMDB key in step 1 first.', wNoSvc: 'Select at least one service in step 1.', wNothing: 'Everything is already checked. Use “Check again” to refresh.',
+      wProgress: function (d, n) { return 'Checking… ' + d + '/' + n; }, wDone: function (n, f) { return 'Done: ' + n + ' checked' + (f ? ', ' + f + ' not found on TMDB' : '') + '.'; },
+      wBadKey: 'TMDB rejected the key. Check that you copied it whole.', wBlocked: 'This view can’t reach TMDB. Open Boxd Bridge from GitHub Pages: pabloogooitia.github.io/boxd-bridge',
+      wNotFound: 'Not found on TMDB', cellTip: function (sv, st) { return sv + ': ' + st; },
+      stYes: 'available (JustWatch)', stNo: 'not available (JustWatch)', stMYes: 'available (marked by you)', stMNo: 'not available (marked by you)', stUnk: 'not checked yet',
+      exWhere: 'Example loaded with made-up availability. Remove it with “Clear”.'
     },
     es: {
-      lede: 'Junta tus listas de “ver más tarde” de Netflix, Prime Video, HBO Max, Disney+ y Filmin, quita duplicados y genera el CSV que se importa de una vez en tu watchlist de Letterboxd.',
+      lede: 'Mueve películas entre tus plataformas y Letterboxd: pasa tus listas de “ver más tarde” de Netflix, Prime Video, HBO Max, Disney+ y Filmin a tu watchlist de Letterboxd, o descubre qué películas de tu watchlist ya puedes ver en tus servicios.',
       stepsAria: 'Pasos', listAria: 'Lista combinada',
       s1h: 'Instala el capturador', s1p: 'Arrastra este botón a la barra de marcadores. Solo hace falta una vez.',
       bmTitle: 'Arrástrame a la barra de marcadores', bmLabel: 'Capturar lista', copyBm: 'Copiar el código del marcador',
@@ -697,6 +897,31 @@ function lbxdGrab() {
       cleared: 'Lista vaciada.', csvCopied: 'CSV copiado.', copyFail: 'No se ha podido copiar.',
       dlDone: 'CSV descargado. Súbelo desde tu watchlist en Letterboxd.', dlCancel: 'Descarga cancelada.',
       dlFail: 'No se ha podido descargar aquí. Usa “Copiar CSV” y guárdalo como .csv.', dlNA: 'La descarga no está disponible en esta vista. Usa “Copiar CSV”.'
+    ,
+      viewsAria: 'Modo', tabImport: 'Streaming → Letterboxd', tabWhere: 'Letterboxd → Streaming',
+      w1h: 'Tu configuración',
+      w1p: 'La disponibilidad viene de JustWatch a través de la API de TMDB. Consigue una clave gratuita en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (necesitas una cuenta gratuita de TMDB) y pégala aquí. Se queda en este navegador.',
+      wKey: 'Clave de API o token de lectura de TMDB', wKeyPh: 'Pega tu clave de TMDB', wRegion: 'País', wServices: 'Servicios que pagas',
+      w2h: 'Captura tu watchlist de Letterboxd',
+      w2p: 'Usa el mismo marcador “Capturar lista” de la otra pestaña. Abre <code>letterboxd.com/tunombre/watchlist/</code> y púlsalo: lee todas las páginas y el ID de TMDB de cada película.',
+      wPastePh: 'Pega aquí la captura de Letterboxd', w4h: 'Consulta la disponibilidad', w4p: 'Consulta cada película una vez. Usa “Volver a consultar” para refrescarlo todo; el catálogo cambia cada mes.',
+      wCheck: 'Consultar disponibilidad', wRecheck: 'Volver a consultar', wListAria: 'Dónde ver tu watchlist',
+      wAvail: 'películas disponibles en tus servicios', wOf: function (n) { return 'de ' + n + ' en tu watchlist'; }, wPending: function (n) { return n + ' sin consultar'; },
+      wOnly: 'Solo las que están en mis servicios',
+      wLegend: 'Pulsa una casilla para corregirla cuando JustWatch se equivoque: con borde discontinuo, marcada por ti. Tus marcas se mantienen al volver a consultar.',
+      wAttrib: 'Datos de disponibilidad de JustWatch, vía TMDB. Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
+      thFilm: 'Película', thChecked: 'Consultada',
+      wEmptyH: 'Todavía no hay watchlist', wEmptyP: 'Captura tu watchlist de Letterboxd con el marcador y pégala a la izquierda, o pulsa “Probar con un ejemplo”.',
+      wNoAvailH: 'Nada en tus servicios', wNoAvailP: 'Ninguna de las películas consultadas está en los servicios que has elegido. Desmarca “Solo las que están en mis servicios” para ver la lista completa.',
+      wNotLbx: 'Esa captura no es una watchlist de Letterboxd. Pégala en la pestaña “Streaming → Letterboxd”.',
+      wIsLbx: 'Eso es una watchlist de Letterboxd. Pégala en la pestaña “Letterboxd → Streaming”.',
+      wAdded: function (a, d) { return 'Letterboxd: ' + a + ' nuevas' + (d ? ', ' + d + ' ya estaban' : '') + '.'; },
+      wNoKey: 'Primero pega tu clave de TMDB en el paso 1.', wNoSvc: 'Marca al menos un servicio en el paso 1.', wNothing: 'Ya está todo consultado. Usa “Volver a consultar” para refrescar.',
+      wProgress: function (d, n) { return 'Consultando… ' + d + '/' + n; }, wDone: function (n, f) { return 'Hecho: ' + n + ' consultadas' + (f ? ', ' + f + ' no encontradas en TMDB' : '') + '.'; },
+      wBadKey: 'TMDB ha rechazado la clave. Comprueba que la has copiado entera.', wBlocked: 'Esta vista no puede conectarse a TMDB. Abre Boxd Bridge desde GitHub Pages: pabloogooitia.github.io/boxd-bridge',
+      wNotFound: 'No encontrada en TMDB', cellTip: function (sv, st) { return sv + ': ' + st; },
+      stYes: 'disponible (JustWatch)', stNo: 'no disponible (JustWatch)', stMYes: 'disponible (marcado por ti)', stMNo: 'no disponible (marcado por ti)', stUnk: 'sin consultar',
+      exWhere: 'Ejemplo cargado con disponibilidad inventada. Bórralo con “Vaciar”.'
     }
   };
   function T(k) { return (STR[lang] || STR.en)[k]; }
@@ -788,6 +1013,7 @@ function lbxdGrab() {
     clearArmed = false;
     $('addMsg').textContent = ''; $('outMsg').textContent = '';
     render();
+    if (typeof wRender === 'function' && $('wHead')) wRender();
   }
   function setLang(l) { lang = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) {} applyLang(); }
   $('langEn').onclick = function () { setLang('en'); };
@@ -802,6 +1028,7 @@ function lbxdGrab() {
     var p;
     try { p = parsePaste($('paste').value); } catch (e) { msg('addMsg', T('badPaste'), 'err'); return; }
     if (!p || !p.list.length) { msg('addMsg', T('nothing'), 'err'); return; }
+    if (p.kind === 'lbx') { msg('addMsg', T('wIsLbx'), 'err'); return; }
     var r = merge(p.list, p.source);
     $('paste').value = '';
     msg('addMsg', T('addedMsg')(p.source, r.added, r.dup), 'ok');
@@ -850,7 +1077,225 @@ function lbxdGrab() {
     msg('outMsg', T('dlDone'), 'ok');
   };
 
+
+  /* ----- Letterboxd → Streaming ----- */
+  var SVC = [
+    { id: 'netflix', name: 'Netflix', re: /^netflix/i },
+    { id: 'prime', name: 'Prime Video', re: /amazon prime video|^prime video/i },
+    { id: 'max', name: 'HBO Max', re: /^(hbo )?max\b|hbo max/i },
+    { id: 'filmin', name: 'Filmin', re: /filmin/i },
+    { id: 'disney', name: 'Disney+', re: /disney/i },
+    { id: 'movistar', name: 'Movistar Plus+', re: /movistar/i },
+    { id: 'apple', name: 'Apple TV+', re: /apple tv\+|apple tv plus/i },
+    { id: 'skyshowtime', name: 'SkyShowtime', re: /skyshowtime/i }
+  ];
+  var REGIONS = ['ES', 'US', 'GB', 'FR', 'DE', 'IT', 'PT', 'MX', 'AR', 'CO', 'CL'];
+  var WSTORE = 'boxd-bridge-where-v1', CFG = 'boxd-bridge-where-cfg';
+  var wItems = [], cfg = { key: '', region: 'ES', svcs: ['netflix', 'max', 'filmin', 'prime'] };
+  var view = 'import';
+  try { var c0 = JSON.parse(localStorage.getItem(CFG) || 'null'); if (c0) cfg = Object.assign(cfg, c0); } catch (e) {}
+  try { wItems = JSON.parse(localStorage.getItem(WSTORE) || '[]') || []; } catch (e) { wItems = []; }
+  try { view = localStorage.getItem('boxd-bridge-view') || 'import'; } catch (e) {}
+  function wSave() { try { localStorage.setItem(WSTORE, JSON.stringify(wItems)); } catch (e) {} }
+  function cfgSave() { try { localStorage.setItem(CFG, JSON.stringify(cfg)); } catch (e) {} }
+  function svcById(id) { return SVC.filter(function (x) { return x.id === id; })[0]; }
+  function mySvcs() { return cfg.svcs.map(svcById).filter(Boolean); }
+
+  function setView(v) {
+    view = v; try { localStorage.setItem('boxd-bridge-view', v); } catch (e) {}
+    $('viewImport').hidden = v !== 'import'; $('viewWhere').hidden = v !== 'where';
+    $('tabImport').setAttribute('aria-selected', v === 'import'); $('tabWhere').setAttribute('aria-selected', v === 'where');
+  }
+  $('tabImport').onclick = function () { setView('import'); };
+  $('tabWhere').onclick = function () { setView('where'); };
+
+  REGIONS.forEach(function (r) { var o = document.createElement('option'); o.value = r; o.textContent = r; $('region').appendChild(o); });
+  $('region').value = cfg.region;
+  $('region').onchange = function () { cfg.region = $('region').value; cfgSave(); wItems.forEach(function (i) { delete i.prov; delete i.at; }); wSave(); wRender(); };
+  $('tmdbKey').value = cfg.key;
+  $('tmdbKey').onchange = function () { cfg.key = $('tmdbKey').value.trim(); cfgSave(); };
+  SVC.forEach(function (sv) {
+    var l = document.createElement('label'); l.className = 'check';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'svc-' + sv.id; cb.checked = cfg.svcs.indexOf(sv.id) >= 0;
+    cb.onchange = function () {
+      cfg.svcs = SVC.filter(function (x) { return $('svc-' + x.id).checked; }).map(function (x) { return x.id; });
+      cfgSave(); wRender();
+    };
+    l.append(cb, document.createTextNode(' ' + sv.name));
+    $('svcBoxes').appendChild(l);
+  });
+
+  function state(it, id) {
+    var m = it.man && it.man[id];
+    if (m === true) return 'myes';
+    if (m === false) return 'mno';
+    if (!it.prov) return 'unk';
+    return it.prov.indexOf(id) >= 0 ? 'yes' : 'no';
+  }
+  function isAvail(it) { return mySvcs().some(function (sv) { var st = state(it, sv.id); return st === 'yes' || st === 'myes'; }); }
+
+  function wRender() {
+    var svs = mySvcs();
+    var hr = $('wHead'); hr.textContent = '';
+    var mk = function (txt, cls) { var th = document.createElement('th'); th.textContent = txt; if (cls) th.className = cls; hr.appendChild(th); };
+    mk(T('thFilm')); mk(T('thYear'));
+    svs.forEach(function (sv) { mk(sv.name, 'c'); });
+    mk(T('thChecked')); mk('');
+    var q = norm($('wq').value), only = $('wOnlyAvail').checked;
+    var vis = wItems.filter(function (it) {
+      if (q && norm(it.title).indexOf(q) < 0) return false;
+      if (only && !isAvail(it)) return false;
+      return true;
+    });
+    var tb = $('wBody'); tb.textContent = '';
+    vis.forEach(function (it) {
+      var tr = document.createElement('tr');
+      var tdT = document.createElement('td'); tdT.className = 'ft';
+      var a = document.createElement('a'); a.textContent = it.title; a.target = '_blank'; a.rel = 'noopener';
+      a.href = it.slug ? 'https://letterboxd.com/film/' + it.slug + '/' : '#';
+      tdT.appendChild(a);
+      if (it.nf) { tdT.appendChild(document.createTextNode(' ')); tdT.appendChild(chip(T('wNotFound'), 'serie')); }
+      var tdY = document.createElement('td'); tdY.textContent = it.year || ''; tdY.className = 'when';
+      tr.append(tdT, tdY);
+      svs.forEach(function (sv) {
+        var td = document.createElement('td'); td.className = 'c';
+        var st = state(it, sv.id);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'cell ' + st;
+        b.textContent = { yes: '✓', myes: '✓', mno: '✕', no: '·', unk: '?' }[st];
+        var stTxt = T({ yes: 'stYes', myes: 'stMYes', mno: 'stMNo', no: 'stNo', unk: 'stUnk' }[st]);
+        b.title = T('cellTip')(sv.name, stTxt); b.setAttribute('aria-label', it.title + ' · ' + T('cellTip')(sv.name, stTxt));
+        b.onclick = function () {
+          it.man = it.man || {};
+          if (it.man[sv.id] === undefined) it.man[sv.id] = st !== 'yes';
+          else delete it.man[sv.id];
+          wSave(); wRender();
+        };
+        td.appendChild(b); tr.appendChild(td);
+      });
+      var tdW = document.createElement('td'); tdW.className = 'when';
+      if (it.at) {
+        var w = document.createElement(it.link ? 'a' : 'span');
+        w.textContent = new Date(it.at).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short' });
+        if (it.link) { w.href = it.link; w.target = '_blank'; w.rel = 'noopener'; }
+        tdW.appendChild(w);
+      }
+      var tdX = document.createElement('td');
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'ghost'; del.textContent = '×'; del.title = T('remove');
+      del.setAttribute('aria-label', T('removeX')(it.title));
+      del.onclick = function () { wItems = wItems.filter(function (x) { return x !== it; }); wSave(); wRender(); };
+      tdX.appendChild(del);
+      tr.append(tdW, tdX);
+      tb.appendChild(tr);
+    });
+    var nAvail = wItems.filter(isAvail).length, pending = wItems.filter(function (i) { return !i.at; }).length;
+    $('wN').textContent = nAvail;
+    $('wInfo').textContent = wItems.length ? T('wOf')(wItems.length) + (pending ? ' · ' + T('wPending')(pending) : '') : '';
+    var ch = $('wChips'); ch.textContent = '';
+    svs.forEach(function (sv) {
+      var n = wItems.filter(function (it) { var st = state(it, sv.id); return st === 'yes' || st === 'myes'; }).length;
+      ch.appendChild(chip(sv.name + ' · ' + n));
+    });
+    var empty = !wItems.length, none = wItems.length && !vis.length;
+    $('wEmpty').style.display = (empty || none) ? 'block' : 'none';
+    $('wEmptyH').textContent = T(empty ? 'wEmptyH' : (only && !q ? 'wNoAvailH' : 'noMatchH'));
+    $('wEmptyP').textContent = T(empty ? 'wEmptyP' : (only && !q ? 'wNoAvailP' : 'noMatchP'));
+  }
+  $('wq').oninput = wRender;
+  $('wOnlyAvail').onchange = wRender;
+
+  $('wAddBtn').onclick = function () {
+    var p;
+    try { p = parsePaste($('wPaste').value); } catch (e) { msg('wAddMsg', T('badPaste'), 'err'); return; }
+    if (!p || !p.list.length) { msg('wAddMsg', T('nothing'), 'err'); return; }
+    if (p.kind !== 'lbx' && p.source !== 'CSV' && p.source !== 'Manual') { msg('wAddMsg', T('wNotLbx'), 'err'); return; }
+    var added = 0, dup = 0;
+    p.list.forEach(function (x) {
+      var t = String(x.t || x.title || '').trim(); if (!t) return;
+      var key = x.slug ? 'slug:' + x.slug : 'n:' + norm(t) + '|' + (x.y || '');
+      var ex = wItems.filter(function (i) { return (i.slug ? 'slug:' + i.slug : 'n:' + norm(i.title) + '|' + (i.year || '')) === key; })[0];
+      if (ex) { if (!ex.tmdb && x.tmdb) ex.tmdb = x.tmdb; dup++; return; }
+      wItems.push({ id: Math.random().toString(36).slice(2, 9), title: t, year: x.y || '', slug: x.slug || '', tmdb: x.tmdb || '', tt: x.tt || 'movie' });
+      added++;
+    });
+    wSave(); $('wPaste').value = '';
+    msg('wAddMsg', T('wAdded')(added, dup), 'ok');
+    wRender();
+  };
+  $('wExampleBtn').onclick = function () {
+    var ex = [['Aftersun', '2022', ['filmin']], ['Perfect Days', '2023', ['filmin', 'prime']], ['The Batman', '2022', ['max']], ['Roma', '2018', ['netflix']], ['Stalker', '1979', []]];
+    ex.forEach(function (e) { wItems.push({ id: Math.random().toString(36).slice(2, 9), title: e[0], year: e[1], slug: '', tmdb: '', tt: 'movie', prov: e[2], at: new Date().toISOString(), ex: true }); });
+    wSave(); msg('wAddMsg', T('exWhere'), 'ok'); wRender();
+  };
+  var wClearArmed = false, wClearTimer;
+  $('wClearBtn').onclick = function () {
+    if (!wClearArmed) {
+      wClearArmed = true; $('wClearBtn').textContent = T('clearSure');
+      wClearTimer = setTimeout(function () { wClearArmed = false; $('wClearBtn').textContent = T('clear'); }, 3500);
+      return;
+    }
+    clearTimeout(wClearTimer); wClearArmed = false; $('wClearBtn').textContent = T('clear');
+    wItems = []; wSave(); wRender(); msg('checkMsg', T('cleared'), '');
+  };
+
+  function tmdb(path, params) {
+    var key = cfg.key, url = 'https://api.themoviedb.org/3' + path, qs = [], h = { accept: 'application/json' };
+    Object.keys(params || {}).forEach(function (k) { if (params[k] !== '' && params[k] != null) qs.push(k + '=' + encodeURIComponent(params[k])); });
+    if (/^eyJ/.test(key) && key.length > 60) h.Authorization = 'Bearer ' + key; else qs.push('api_key=' + encodeURIComponent(key));
+    return fetch(url + (qs.length ? '?' + qs.join('&') : ''), { headers: h }).then(function (r) {
+      if (r.status === 401) { var e = new Error('auth'); e.auth = true; throw e; }
+      if (r.status === 429) return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return tmdb(path, params); });
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+  async function checkOne(it) {
+    if (!it.tmdb) {
+      var lg = lang === 'es' ? 'es-ES' : 'en-US';
+      var s1 = await tmdb('/search/movie', { query: it.title, year: it.year, language: lg });
+      var hit = s1.results && s1.results[0];
+      if (!hit && it.year) { var s2 = await tmdb('/search/movie', { query: it.title, language: lg }); hit = s2.results && s2.results[0]; }
+      if (!hit) { it.nf = true; it.at = new Date().toISOString(); it.prov = []; return false; }
+      it.tmdb = String(hit.id); it.tt = 'movie';
+    }
+    var type = it.tt === 'tv' ? 'tv' : 'movie';
+    var wp = await tmdb('/' + type + '/' + it.tmdb + '/watch/providers');
+    var reg = (wp.results || {})[cfg.region] || {};
+    var names = [].concat(reg.flatrate || [], reg.free || [], reg.ads || []).map(function (x) { return x.provider_name || ''; });
+    it.prov = SVC.filter(function (sv) { return names.some(function (n) { return sv.re.test(n); }); }).map(function (sv) { return sv.id; });
+    it.link = reg.link || ('https://www.themoviedb.org/' + type + '/' + it.tmdb + '/watch?locale=' + cfg.region);
+    it.at = new Date().toISOString(); it.nf = false;
+    return true;
+  }
+  var checking = false;
+  async function runCheck(all) {
+    if (checking) return;
+    cfg.key = $('tmdbKey').value.trim(); cfgSave();
+    if (!cfg.key) { msg('checkMsg', T('wNoKey'), 'err'); return; }
+    if (!cfg.svcs.length) { msg('checkMsg', T('wNoSvc'), 'err'); return; }
+    var todo = wItems.filter(function (i) { return !i.ex && (all || !i.at); });
+    if (!todo.length) { msg('checkMsg', T('wNothing'), ''); return; }
+    checking = true; $('checkBtn').disabled = $('recheckBtn').disabled = true;
+    var idx = 0, done = 0, nf = 0, fatal = null;
+    async function worker() {
+      while (idx < todo.length && !fatal) {
+        var it = todo[idx++];
+        try { if (!(await checkOne(it))) nf++; }
+        catch (e) { if (e.auth) fatal = 'wBadKey'; else if (e instanceof TypeError) fatal = 'wBlocked'; }
+        done++;
+        msg('checkMsg', T('wProgress')(done, todo.length), '');
+        if (done % 5 === 0) { wSave(); wRender(); }
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker(), worker()]);
+    wSave(); wRender();
+    checking = false; $('checkBtn').disabled = $('recheckBtn').disabled = false;
+    if (fatal) msg('checkMsg', T(fatal), 'err'); else msg('checkMsg', T('wDone')(done, nf), 'ok');
+  }
+  $('checkBtn').onclick = function () { runCheck(false); };
+  $('recheckBtn').onclick = function () { runCheck(true); };
+
   load();
+  setView(view);
   applyLang();
 })();
 </script>
