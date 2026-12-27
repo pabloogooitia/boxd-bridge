@@ -1044,27 +1044,17 @@ function lbxdAdd() {
 
   /* ----- Filmin's "save to a list" dialog ----- */
   function filminDialog() {
-    var d = pdoc(), LATER = /^(para ver despu[eé]s|per veure despr[eé]s|watch later)$/i;
-    var lab = deepAll(d, 'span, p, div, label, button, li').filter(function (e) { return visible(e) && outside(e) && LATER.test((e.innerText || '').trim()); });
-    if (!lab.length) return null;
-    var leaf = lab[lab.length - 1], box = leaf, save = null;
-    while (box && box !== d.body && !save) {
-      box = box.parentElement;
-      if (box) save = deepAll(box, 'button').filter(function (b) { return visible(b) && /^(guardar|desar|desa|save)$/i.test((b.innerText || '').trim()) && b.getAttribute('data-track-property-content-id') !== 'add_to_playlist_button'; })[0];
-    }
+    var d = pdoc(), id = function (x) { return 'button[data-track-property-content-id="modal_add_to_playlist_' + x + '"]'; };
+    var row = deepAll(d, id('view-later_checkbox')).filter(visible)[0]; if (!row) return null;
+    var box = row.closest('[role="document"], [role="dialog"], .c-modal'), save = box && deepAll(box, id('save_button')).filter(visible)[0];
     if (!save) return null;
-    /* The row is the largest block around the label that holds this list only. */
-    var r = leaf;
-    while (r.parentElement && r.parentElement !== box && LATER.test((r.parentElement.innerText || '').trim())) r = r.parentElement;
-    var hit = r.closest('button, label, [role="checkbox"]') || r.querySelector('button, label, [role="checkbox"], input[type="checkbox"]') || r;
+    /* Only the tick icon tells the state (view-later-not-checked / #cbox when empty). Anything unknown is null, never "empty". */
     var on = function () {
-      var i = r.querySelector('input[type="checkbox"]'), a = r.matches('[aria-checked]') ? r : r.querySelector('[aria-checked]');
-      if (i) return i.checked;
-      if (a) return a.getAttribute('aria-checked') === 'true';
-      if (/checkbox-checked/.test(r.outerHTML)) return true;
-      return /checkbox/.test(r.outerHTML) ? false : null;
+      var i = row.querySelector('[data-testid^="view-later"]'), t = i ? i.getAttribute('data-testid') : '';
+      if (t === 'view-later-not-checked') return false;
+      return /^view-later-(is-)?checked$/.test(t) ? true : null;
     };
-    return { box: box, row: r, hit: hit, save: save, on: on };
+    return { box: box, row: row, hit: row, save: save, on: on, t: clean(row.getAttribute('data-track-property-media-title')), icon: !!row.querySelector('.ml-auto svg, [data-testid^="view-later"]') };
   }
   function dialogHtml(dl) { return dl ? dl.box.outerHTML.replace(/\s+/g, ' ').slice(0, 3000) : null; }
   /* Buttons can show "add" for a moment before the site loads the real state. Only trust "off" if it holds. */
@@ -1146,10 +1136,13 @@ function lbxdAdd() {
     diagLog.push({ step: 'filmin-dialog', html: dialogHtml(dl) });
     if (dry.checked) return 'ready';
     if (main() === true) return 'already';
+    if (!dl || dl.on() !== false || norm(dl.t) !== norm(listButton('').t)) return 'nobutton';
     dl.hit.click();
-    dl = await waitFor(function () { var x = filminDialog(); return x && x.on() === true ? x : null; }, 3000);
+    dl = await waitFor(function () { var x = filminDialog(); return x && x.icon && x.on() !== false ? x : null; }, 3000);
     await sleep(500); dl = dl && filminDialog();
-    if (!dl || dl.on() !== true || main() === true) { diagLog.push({ step: 'filmin-tick', html: dialogHtml(filminDialog()) }); return 'nobutton'; }
+    /* It was empty a moment ago and only we clicked it, so "no longer empty" means ticked. */
+    diagLog.push({ step: 'filmin-tick', html: dialogHtml(filminDialog()) });
+    if (!dl || !dl.icon || dl.on() === false || main() === true) return 'nobutton';
     dl.save.click();
     return (await waitFor(function () { return main() === true && !filminDialog(); }, 7000)) ? 'added' : 'clicked';
   }
@@ -1405,7 +1398,7 @@ function lbxdAdd() {
     }) };
   }
 
-  var VERSION = '1.6.0';
+  var VERSION = '1.6.1';
   $('ver').textContent = 'v' + VERSION;
   var LANG_KEY = 'boxd-bridge-lang';
   var lang = 'en';
