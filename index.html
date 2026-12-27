@@ -752,6 +752,7 @@ function lbxdAdd() {
     popup: 'El navegador ha bloqueado la ventana. Permite las ventanas emergentes para este sitio y pulsa Empezar otra vez.',
     working: 'Trabajando en la ventana aparte. No la cierres.', workingTab: 'Trabajando en esta pestaña. No la toques hasta que termine.',
     resume: 'La página se recargó a medias. He recuperado lo que faltaba: pulsa Empezar para seguir.',
+    reading: 'Leyendo tu lista de Filmin para no tocar lo que ya tienes… ', noList: 'No he podido leer tu lista de Filmin, así que no he tocado nada.', lost: function (t) { return 'ATENCIÓN: he parado porque estas películas ya no aparecen en tu lista. Compruébalas: ' + t; },
     denied: 'El servicio ha denegado el acceso, así que he parado. No se ha marcado nada como no disponible.',
     searching: 'buscando…', opening: 'abriendo ficha…',
     added: 'añadida', already: 'ya estaba', ready: 'encontrada, lista para añadir', clicked: 'pulsado, sin confirmar', notfound: 'no encontrada', nobutton: 'no he podido usar el botón de lista', ambiguous: 'posible, por revisar', skipped: 'saltada', blocked: 'acceso denegado', error: 'error',
@@ -769,6 +770,7 @@ function lbxdAdd() {
     popup: 'The browser blocked the window. Allow pop-ups for this site and click Start again.',
     working: 'Working in a separate window. Don’t close it.', workingTab: 'Working in this tab. Leave it alone until it finishes.',
     resume: 'The page reloaded halfway. I recovered what was left: click Start to continue.',
+    reading: 'Reading your Filmin list so nothing you already have is touched… ', noList: 'I couldn’t read your Filmin list, so I haven’t touched anything.', lost: function (t) { return 'WARNING: I stopped because these films no longer show in your list. Please check them: ' + t; },
     denied: 'The service denied access, so I stopped. Nothing was marked as not available.',
     searching: 'searching…', opening: 'opening page…',
     added: 'added', already: 'already there', ready: 'found, ready to add', clicked: 'clicked, not confirmed', notfound: 'not found', nobutton: 'couldn’t use the list button', ambiguous: 'possible, to review', skipped: 'skipped', blocked: 'access denied', error: 'error',
@@ -786,7 +788,7 @@ function lbxdAdd() {
     netflix: { name: 'Netflix', host: /(^|\.)netflix\.com$/, search: '/search?q={q}', cards: 'a[data-uia="standard-card"], a[href*="jbv="], a[href*="/watch/"], a[href*="/title/"]', re: /(?:\/(?:watch|title)\/|[?&]jbv=)(\d+)/, click: true },
     prime: { name: 'Prime Video', host: /(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/, search: PV ? '/search?ie=UTF8&ref_=atv_nb_sug&phrase={q}' : '/gp/video/search?phrase={q}', cards: 'a[href*="/detail/"]', re: /\/detail\/(?:[^/?#]+\/)?([A-Z0-9]{8,})/i },
     max: { name: 'HBO Max', host: /(^|\.)(hbomax\.com|max\.com)$/, sameTab: true, cards: 'a[href]', re: /^\/(?:movie|standalone)\/(?:[^/?#]+\/)?([0-9a-f-]{8,})/i, click: true },
-    filmin: { name: 'Filmin', host: /(^|\.)filmin\.[a-z]+$/, direct: '/pelicula/{slug}', search: '/busqueda/texto/{q}?q={q}', cards: '[data-track-property-content-id="media_poster"], [data-track-property-content-id="media_card"]', re: /\/(?:pelicula|corto|documental)\/([^/?#]+)/i, click: true }
+    filmin: { name: 'Filmin', host: /(^|\.)filmin\.[a-z]+$/, list: '/tu-filmin/para-ver-despues', direct: '/pelicula/{slug}', search: '/busqueda/texto/{q}?q={q}', cards: '[data-track-property-content-id="media_poster"], [data-track-property-content-id="media_card"]', re: /\/(?:pelicula|corto|documental)\/([^/?#]+)/i, click: true }
   };
   var key = null;
   Object.keys(SV).forEach(function (k) { if (!key && SV[k].host.test(H)) key = k; });
@@ -1064,24 +1066,64 @@ function lbxdAdd() {
     return { box: box, row: r, hit: hit, save: save, on: on };
   }
   function dialogHtml(dl) { return dl ? dl.box.outerHTML.replace(/\s+/g, ' ').slice(0, 3000) : null; }
-  async function filminSave(b, wasSaved) {
-    b.e.click();
+  /* Buttons can show "add" for a moment before the site loads the real state. Only trust "off" if it holds. */
+  async function steadyOff(read, ms) {
+    var t0 = Date.now(), v;
+    while (Date.now() - t0 < ms) {
+      if (stopped || checkDenied()) return null;
+      try { v = read(); } catch (e) { v = null; }
+      if (v !== false) return v;
+      await sleep(200);
+    }
+    return false;
+  }
+  var mine = null, lost = [];
+  async function readList() {
+    await nav(svc.list);
+    var got = {}, last = -1, same = 0;
+    for (var i = 0; i < 150 && same < 4 && !stopped; i++) {
+      var d = pdoc(); if (!d || checkDenied()) return null;
+      deepAll(d, '[data-track-property-content-id="media_card"], [data-track-property-content-id="media_poster"]').forEach(function (e) {
+        var t = clean(e.getAttribute('data-track-property-media-title')); if (t && outside(e)) got[norm(unyear(t))] = t;
+      });
+      var n = Object.keys(got).length;
+      status.textContent = S.reading + n;
+      same = n === last ? same + 1 : 0; last = n;
+      popup.scrollTo(0, d.documentElement.scrollHeight);
+      await sleep(900);
+    }
+    return stopped || !last || last < 0 || !/ver-despues/.test(purl().pathname) ? null : got;
+  }
+  function inMine(it, t) { return !!mine && (mine[norm(unyear(t))] || names(it).some(function (x) { return mine[norm(unyear(x))]; })); }
+  /* Compare with the list as it was: everything that was there must still be there. */
+  async function verifyList(results) {
+    var now = await readList(); if (!now) return;
+    lost = Object.keys(mine).filter(function (k) { return !now[k]; }).map(function (k) { return mine[k]; });
+    results.forEach(function (x) { if (x.st === 'added' && x.page && !now[norm(unyear(x.page))]) x.st = 'clicked'; });
+    if (lost.length) { stopped = true; diagLog.push({ step: 'lost', titles: lost }); }
+    else Object.keys(now).forEach(function (k) { mine[k] = now[k]; });
+  }
+  async function filminSave() {
+    var main = function () { var x = listButton(''); return x ? x.on : null; };
+    var st = await steadyOff(main, 4000);
+    if (st === true) return 'already';
+    if (st !== false) return 'nobutton';
+    listButton('').e.click();
     var dl = await waitFor(filminDialog, 6000);
-    if (!dl || dl.on() === null) { diagLog.push({ step: 'filmin-dialog', html: dialogHtml(dl) }); snap('filmin-dialog'); return 'nobutton'; }
-    await sleep(600); dl = filminDialog() || dl;
-    if (dl.on()) return 'already';
-    if (dry.checked) { diagLog.push({ step: 'filmin-dialog', html: dialogHtml(dl) }); return 'ready'; }
+    var tick = function () { var x = filminDialog(); return x ? x.on() : null; };
+    st = dl ? await steadyOff(tick, 3000) : null;
+    if (st === true) return 'already';
+    if (st !== false) { diagLog.push({ step: 'filmin-dialog', html: dialogHtml(dl) }); snap('filmin-dialog'); return 'nobutton'; }
+    dl = filminDialog();
+    diagLog.push({ step: 'filmin-dialog', html: dialogHtml(dl) });
+    if (dry.checked) return 'ready';
+    if (main() === true) return 'already';
     dl.hit.click();
     dl = await waitFor(function () { var x = filminDialog(); return x && x.on() === true ? x : null; }, 3000);
-    if (!dl) { diagLog.push({ step: 'filmin-tick', html: dialogHtml(filminDialog()) }); return 'nobutton'; }
+    await sleep(500); dl = dl && filminDialog();
+    if (!dl || dl.on() !== true || main() === true) { diagLog.push({ step: 'filmin-tick', html: dialogHtml(filminDialog()) }); return 'nobutton'; }
     dl.save.click();
-    var ok = await waitFor(function () { var x = listButton(''); return x && x.on === true && !filminDialog(); }, 7000);
-    if (ok && wasSaved) {
-      listButton('').e.click();
-      dl = await waitFor(filminDialog, 6000); await sleep(600); dl = filminDialog() || dl;
-      ok = dl && dl.on() === true;
-    }
-    return ok ? 'added' : 'clicked';
+    return (await waitFor(function () { return main() === true && !filminDialog(); }, 7000)) ? 'added' : 'clicked';
   }
 
   async function openPick(it, pick) {
@@ -1152,7 +1194,7 @@ function lbxdAdd() {
     var r = await locate(it, setStep), b = r.b;
     if (r.st) { if (r.st !== 'skipped') diagLog.push({ t: it.t, o: it.o, y: it.y, status: r.st, trace: trace }); return r.st; }
     if (b.on === null) { snap('unknown-state'); diagLog.push({ t: it.t, status: 'nobutton', label: labelOf(b.e), trace: trace }); return 'nobutton'; }
-    if (b.on && key !== 'filmin') return 'already';
+    if (b.on || (key === 'filmin' && inMine(it, r.t))) return 'already';
     if (!r.sure && !cb.checked) { it.maybe = [r.t + ' · ' + it.y + '?']; snap('no-year'); diagLog.push({ t: it.t, y: it.y, status: 'ambiguous', trace: trace }); return 'ambiguous'; }
     if (dry.checked && key !== 'filmin') return 'ready';
     if (cb.checked && !dry.checked && !(r.asked && r.sure)) {
@@ -1161,8 +1203,12 @@ function lbxdAdd() {
     }
     /* Read the button again: the page may have changed while waiting. Never click one that is already on. */
     b = listButton(r.id || ''); if (!b || b.on === null) return 'nobutton';
-    if (key === 'filmin') return filminSave(b, b.on);
     if (b.on) return 'already';
+    it.page = r.t;
+    if (key === 'filmin') return filminSave();
+    var off = await steadyOff(function () { var x = listButton(r.id || ''); return x ? x.on : null; }, 2500);
+    if (off !== false) return off === true ? 'already' : (stopped ? 'skipped' : 'nobutton');
+    b = listButton(r.id || '');
     b.e.click();
     var done = await waitFor(function () { var x = listButton(r.id || ''); return x && x.on === true; }, 7000);
     if (!done) { snap('after-click'); diagLog.push({ t: it.t, status: 'clicked', trace: trace }); }
@@ -1200,8 +1246,14 @@ function lbxdAdd() {
     var stopB = btn(S.stop, false); stopB.onclick = halt;
     row.appendChild(stopB);
     if (popup) await waitFor(function () { var d = pdoc(); return d && d.readyState !== 'loading' && d.body && purl().host === location.host; }, 15000);
+    var noList = false, saves = 0; lost = [];
+    if (svc.list && !stopped) {
+      mine = await readList();
+      if (!mine) { noList = !denied && !stopped; stopped = true; }
+      else status.textContent = S.working;
+    }
     for (var i = 0; i < items.length && !stopped; i++) {
-      var it = items[i]; delete it.maybe;
+      var it = items[i]; delete it.maybe; delete it.page;
       keep({ svc: key, ask: cb.checked, dry: dry.checked, left: items.slice(i), results: results });
       var li = el('li', ''), lab = it.t + (it.y ? ' (' + it.y + ')' : '');
       li.textContent = '… ' + lab; log.appendChild(li); li.scrollIntoView({ block: 'nearest' });
@@ -1212,13 +1264,15 @@ function lbxdAdd() {
       else if (stopped && !GOOD[st] && st !== 'clicked') st = 'skipped';
       li.textContent = ICON[st] + ' ' + lab + ' · ' + S[st] + (st === 'ambiguous' && it.maybe ? ': ' + it.maybe.join(', ') : '');
       li.style.color = GOOD[st] ? '#7cc3cc' : (st === 'skipped' ? '#94a5a8' : '#ec7a6c');
-      results.push({ tmdb: it.tmdb || '', t: it.t, y: it.y || '', st: st });
+      results.push({ tmdb: it.tmdb || '', t: it.t, y: it.y || '', st: st, page: it.page });
+      if (svc.list && (st === 'added' || st === 'clicked') && ++saves === 1 && !stopped) { await verifyList(results); if (!stopped) status.textContent = S.working; }
       await sleep(700);
     }
+    if (svc.list && saves > 1 && !lost.length && !denied && popup && !popup.closed) { stopped = false; await verifyList(results); }
     keep(null);
     try { if (popup) popup.close(); } catch (e) {}
     var n = results.filter(function (x) { return GOOD[x.st]; }).length;
-    if (denied) bad(S.denied); else status.textContent = (dry.checked ? S.doneDry : S.done)(n, results.length);
+    if (lost.length) bad(S.lost(lost.join(', '))); else if (noList) bad(S.noList); else if (denied) bad(S.denied); else status.textContent = (dry.checked ? S.doneDry : S.done)(n, results.length);
     row.textContent = '';
     var payload = 'LBXR1' + JSON.stringify({ svc: key, dry: dry.checked, at: new Date().toISOString(), results: results });
     var cp = btn(S.copyRes, true);
