@@ -746,42 +746,52 @@ function lbxdAdd() {
   var LANG = '__LANG__';
   var S = LANG === 'es' ? {
     head: 'Añadir a mi lista · ', unknown: 'Este marcador funciona en Netflix, Prime Video, HBO Max y Filmin.',
-    pastePh: 'Pega aquí la cola que has copiado en Boxd Bridge', confirm: 'Preguntarme antes de cada película',
+    pastePh: 'Pega aquí la cola que has copiado en Boxd Bridge', confirm: 'Preguntarme antes de cada película', dry: 'Solo comprobar, sin añadir nada',
     start: 'Empezar', stop: 'Parar', close: 'Cerrar', badQueue: 'No entiendo lo pegado. Copia la cola otra vez desde Boxd Bridge.',
     wrongSvc: function (a, b) { return 'Esta cola es de ' + a + ' y estás en ' + b + '. Abre ' + a + ' y pulsa el marcador allí.'; },
     popup: 'El navegador ha bloqueado la ventana. Permite las ventanas emergentes para este sitio y pulsa Empezar otra vez.',
-    working: 'Trabajando en la ventana aparte. No la cierres.', searching: 'buscando…', opening: 'abriendo ficha…',
-    added: 'añadida', already: 'ya estaba', clicked: 'pulsado, sin confirmar', notfound: 'no encontrada', nobutton: 'sin botón de lista', skipped: 'saltada', error: 'error',
-    askAdd: function (t) { return '¿Añadir “' + t + '” a tu lista?'; }, yes: 'Añadir', no: 'Saltar',
-    askPick: function (t) { return 'No encuentro “' + t + '” exacta. ¿Es alguna de estas?'; }, none: 'Ninguna',
-    done: function (a, n) { return 'Terminado: ' + a + ' añadidas de ' + n + '. Copia el resultado y pégalo en Boxd Bridge.'; },
+    working: 'Trabajando en la ventana aparte. No la cierres.', workingTab: 'Trabajando en esta pestaña. No la toques hasta que termine.',
+    resume: 'La página se recargó a medias. He recuperado lo que faltaba: pulsa Empezar para seguir.',
+    denied: 'El servicio ha denegado el acceso, así que he parado. No se ha marcado nada como no disponible.',
+    searching: 'buscando…', opening: 'abriendo ficha…',
+    added: 'añadida', already: 'ya estaba', ready: 'encontrada, lista para añadir', clicked: 'pulsado, sin confirmar', notfound: 'no encontrada', nobutton: 'no he podido usar el botón de lista', ambiguous: 'dudosa, no añadida', skipped: 'saltada', blocked: 'acceso denegado', error: 'error',
+    askAdd: function (t) { return '¿Añadir “' + t + '” a tu lista?'; }, noYear: function (y) { return ' Ojo: no veo el año ' + y + ' en la ficha.'; }, yes: 'Añadir', no: 'Saltar',
+    askPick: function (t) { return '¿Cuál de estas es “' + t + '”?'; }, none: 'Ninguna',
+    done: function (a, n) { return 'Terminado: ' + a + ' en tu lista de ' + n + ' procesadas. Copia el resultado y pégalo en Boxd Bridge.'; },
+    doneDry: function (a, n) { return 'Comprobación terminada: ' + a + ' de ' + n + ' localizadas. No se ha añadido nada.'; },
     copyRes: 'Copiar resultado', copied: 'Copiado. Pégalo en Boxd Bridge, pestaña Letterboxd → Streaming.', copyFail: 'No se ha podido copiar.',
     diag: 'Copiar diagnóstico', diagOk: 'Diagnóstico copiado.'
   } : {
     head: 'Add to my list · ', unknown: 'This bookmark works on Netflix, Prime Video, HBO Max and Filmin.',
-    pastePh: 'Paste the queue you copied in Boxd Bridge', confirm: 'Ask me before each film',
+    pastePh: 'Paste the queue you copied in Boxd Bridge', confirm: 'Ask me before each film', dry: 'Check only, don’t add anything',
     start: 'Start', stop: 'Stop', close: 'Close', badQueue: 'Couldn’t read what you pasted. Copy the queue again from Boxd Bridge.',
     wrongSvc: function (a, b) { return 'This queue is for ' + a + ' and you are on ' + b + '. Open ' + a + ' and click the bookmark there.'; },
     popup: 'The browser blocked the window. Allow pop-ups for this site and click Start again.',
-    working: 'Working in a separate window. Don’t close it.', searching: 'searching…', opening: 'opening page…',
-    added: 'added', already: 'already there', clicked: 'clicked, not confirmed', notfound: 'not found', nobutton: 'no list button', skipped: 'skipped', error: 'error',
-    askAdd: function (t) { return 'Add “' + t + '” to your list?'; }, yes: 'Add', no: 'Skip',
-    askPick: function (t) { return 'Can’t find an exact match for “' + t + '”. Is it one of these?'; }, none: 'None',
-    done: function (a, n) { return 'Finished: ' + a + ' added out of ' + n + '. Copy the result and paste it into Boxd Bridge.'; },
+    working: 'Working in a separate window. Don’t close it.', workingTab: 'Working in this tab. Leave it alone until it finishes.',
+    resume: 'The page reloaded halfway. I recovered what was left: click Start to continue.',
+    denied: 'The service denied access, so I stopped. Nothing was marked as not available.',
+    searching: 'searching…', opening: 'opening page…',
+    added: 'added', already: 'already there', ready: 'found, ready to add', clicked: 'clicked, not confirmed', notfound: 'not found', nobutton: 'couldn’t use the list button', ambiguous: 'uncertain, not added', skipped: 'skipped', blocked: 'access denied', error: 'error',
+    askAdd: function (t) { return 'Add “' + t + '” to your list?'; }, noYear: function (y) { return ' Careful: I can’t see the year ' + y + ' on the page.'; }, yes: 'Add', no: 'Skip',
+    askPick: function (t) { return 'Which of these is “' + t + '”?'; }, none: 'None',
+    done: function (a, n) { return 'Finished: ' + a + ' in your list out of ' + n + ' processed. Copy the result and paste it into Boxd Bridge.'; },
+    doneDry: function (a, n) { return 'Check finished: ' + a + ' of ' + n + ' located. Nothing was added.'; },
     copyRes: 'Copy result', copied: 'Copied. Paste it into Boxd Bridge, Letterboxd → Streaming tab.', copyFail: 'Could not copy.',
     diag: 'Copy diagnostics', diagOk: 'Diagnostics copied.'
   };
   if (window.__bbAdd) { try { window.__bbAdd.remove(); } catch (e) {} }
-  var H = location.hostname;
+  var H = location.hostname, PV = /primevideo/.test(H);
+  /* Paths and selectors below come from the real pages (December 2026, Spanish interface). */
   var SV = {
-    netflix: { name: 'Netflix', host: /(^|\.)netflix\.com$/, search: ['/search?q={q}'], re: /\/(?:watch|title)\/(\d+)/, open: function (m) { return '/browse?jbv=' + m[1]; } },
-    prime: { name: 'Prime Video', host: /(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/, search: /primevideo/.test(H) ? ['/search/ref=atv_nb_sug?ie=UTF8&phrase={q}'] : ['/gp/video/search/ref=atv_nb_sug?ie=UTF8&phrase={q}'], re: /\/detail\/(?:[^/?#]+\/)?([A-Z0-9]{8,})/i },
-    max: { name: 'HBO Max', host: /(^|\.)(hbomax\.com|max\.com)$/, search: ['/search?q={q}'], re: /\/movie\/(?:[^/?#]+\/)?([0-9a-f-]{8,})/i },
-    filmin: { name: 'Filmin', host: /(^|\.)filmin\.[a-z]+$/, direct: ['/pelicula/{slug}'], search: ['/buscador?q={q}', '/search?q={q}'], re: /\/(?:pelicula|corto|documental)\/([^/?#]+)/i }
+    netflix: { name: 'Netflix', host: /(^|\.)netflix\.com$/, search: '/search?q={q}', cards: 'a[data-uia="standard-card"], a[href*="jbv="], a[href*="/watch/"], a[href*="/title/"]', re: /(?:\/(?:watch|title)\/|[?&]jbv=)(\d+)/, click: true },
+    prime: { name: 'Prime Video', host: /(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/, search: PV ? '/search?ie=UTF8&ref_=atv_nb_sug&phrase={q}' : '/gp/video/search?phrase={q}', cards: 'a[href*="/detail/"]', re: /\/detail\/(?:[^/?#]+\/)?([A-Z0-9]{8,})/i },
+    max: { name: 'HBO Max', host: /(^|\.)(hbomax\.com|max\.com)$/, sameTab: true, cards: 'a[href]', re: /^\/(?:movie|standalone)\/(?:[^/?#]+\/)?([0-9a-f-]{8,})/i, click: true },
+    filmin: { name: 'Filmin', host: /(^|\.)filmin\.[a-z]+$/, direct: '/pelicula/{slug}', search: '/busqueda/texto/{q}?q={q}', cards: '[data-track-property-content-id="media_poster"], [data-track-property-content-id="media_card"]', re: /\/(?:pelicula|corto|documental)\/([^/?#]+)/i, click: true }
   };
   var key = null;
   Object.keys(SV).forEach(function (k) { if (!key && SV[k].host.test(H)) key = k; });
   var svc = key ? SV[key] : null;
+  var PROG = 'boxd-bridge-add-progress';
 
   function el(tag, txt, st) { var e = document.createElement(tag); if (txt) e.textContent = txt; if (st) Object.assign(e.style, st); return e; }
   function btn(txt, primary) {
@@ -794,24 +804,20 @@ function lbxdAdd() {
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function norm(t) {
     return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[\u2066-\u2069]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+      .replace(/[\u2066-\u2069]/g, '').replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
   function bare(t) { return norm(t).replace(/^(the|a|an|el|la|los|las|un|una|le|les|il|lo|der|die|das)\s+/, ''); }
   function slug(t) { return norm(t).replace(/\s+/g, '-'); }
   function clean(s) {
     s = String(s || '');
     if (/[\u2066-\u2069]/.test(s)) { var mm = s.match(/[^\u2066-\u2069]+/); s = mm ? mm[0] : ''; }
-    s = s.replace(/\s+/g, ' ').trim();
-    s = s.replace(/^(reproducir|play|watch|más información sobre|more info(rmation)? (about|on)|póster de|poster de|cartel de)\s+/i, '');
-    s = s.replace(/\.\s*((fila|row)\s*\d+|\d+\s*(de|of)\s*\d+\b|(año de estreno|release year)).*$/i, '');
-    return s.trim();
+    return s.replace(/\s+/g, ' ').trim();
   }
+  function aria(e) { return clean(e.getAttribute('aria-label')); }
   function labelOf(e) {
-    return [e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('data-uia'), e.getAttribute('data-testid'), e.getAttribute('data-automation-id'), (e.innerText || e.textContent || '').trim().slice(0, 80)]
-      .filter(Boolean).join(' | ');
+    return [e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('data-uia'), e.getAttribute('data-testid'), (e.innerText || e.textContent || '').trim().slice(0, 80)].filter(Boolean).join(' | ');
   }
-  var ADD = /(añadir|agregar|add|guardar|save)\b.{0,25}(mi lista|lista|my ?list|watch ?list|lista de seguimiento|ver despu[eé]s|ver m[aá]s tarde|para ver)|add-to-my-list|mylist-add|watchlist-add|add-to-watchlist|^\s*\+?\s*(mi lista|my list|ver despu[eé]s|ver m[aá]s tarde|lista de seguimiento|watchlist)\s*(\||$)/i;
-  var REM = /(quitar|eliminar|borrar|remove|delete)\b.{0,25}(lista|list|watch ?list|ver despu[eé]s|seguimiento)|remove-from-my-list|mylist-remove|watchlist-remove|en tu lista|en mi lista|in (your|my) (watch)?list|on my list|añadid[ao] a|added to/i;
+  function visible(e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
 
   var panel = el('div', '', {
     position: 'fixed', top: '16px', right: '16px', zIndex: '2147483647', width: '360px', maxHeight: '86vh',
@@ -825,223 +831,312 @@ function lbxdAdd() {
   var status = el('div', '', { color: '#94a5a8', fontSize: '13px' });
   panel.append(closeX, head, status);
   document.body.appendChild(panel);
-  var stopped = false, popup = null;
-  closeX.onclick = function () { stopped = true; try { if (popup) popup.close(); } catch (e) {} panel.remove(); };
+  var stopped = false, denied = false, popup = null, wakeAsk = null;
+  function halt() { stopped = true; if (wakeAsk) wakeAsk(); }
+  closeX.onclick = function () { halt(); try { if (popup) popup.close(); } catch (e) {} panel.remove(); };
+  function bad(t) { status.textContent = t; status.style.color = '#ec7a6c'; }
   if (!svc) { status.textContent = S.unknown; return; }
 
   var ta = el('textarea', '', { width: '100%', height: '70px', fontSize: '11px', background: '#0f171a', color: '#e6ecea', border: '1px solid #2a3a3f', borderRadius: '6px', padding: '6px', boxSizing: 'border-box' });
   ta.placeholder = S.pastePh;
-  var cl = el('label', '', { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '13px', color: '#cfd8d6' });
-  var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
-  cl.append(cb, document.createTextNode(S.confirm));
+  function check(txt, on) {
+    var l = el('label', '', { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '13px', color: '#cfd8d6' });
+    var c = document.createElement('input'); c.type = 'checkbox'; c.checked = on;
+    l.append(c, document.createTextNode(txt)); return { l: l, c: c };
+  }
+  var cAsk = check(S.confirm, true), cDry = check(S.dry, false), cb = cAsk.c, dry = cDry.c;
   var row = el('div', '', { display: 'flex', gap: '8px', flexWrap: 'wrap' });
   var startB = btn(S.start, true);
   row.append(startB);
   var ask = el('div', '', { display: 'none', flexDirection: 'column', gap: '8px', padding: '10px', borderRadius: '8px', background: '#22323a' });
   var log = el('ol', '', { margin: '0', padding: '0 0 0 22px', overflowY: 'auto', maxHeight: '38vh', color: '#cfd8d6', fontSize: '13px' });
   var info = el('div', '', { fontSize: '12px', color: '#7cc3cc', minHeight: '1em' });
-  panel.append(ta, cl, row, ask, log, info);
+  panel.append(ta, cDry.l, cAsk.l, row, ask, log, info);
 
-  var diagLog = [];
+  /* Same-tab services: if the site reloads the page, the bookmark dies, so progress is kept for this tab. */
+  var before = [];
+  try {
+    var saved = svc.sameTab && JSON.parse(sessionStorage.getItem(PROG) || 'null');
+    if (saved && saved.svc === key && saved.left.length) {
+      before = saved.results; cb.checked = saved.ask; dry.checked = saved.dry;
+      ta.value = 'LBXQ1' + JSON.stringify({ svc: key, items: saved.left }); status.textContent = S.resume;
+    }
+  } catch (e) {}
+  function keep(o) { if (!svc.sameTab) return; try { if (o) sessionStorage.setItem(PROG, JSON.stringify(o)); else sessionStorage.removeItem(PROG); } catch (e) {} }
+
+  var diagLog = [], trace = [];
   function askUser(question, options) {
     return new Promise(function (resolve) {
+      var end = function (v) { wakeAsk = null; ask.style.display = 'none'; resolve(v); };
+      wakeAsk = function () { end(null); };
       ask.textContent = ''; ask.style.display = 'flex';
       ask.appendChild(el('div', question, { fontWeight: '600' }));
       var r = el('div', '', { display: 'flex', gap: '6px', flexWrap: 'wrap' });
-      options.forEach(function (o, i) {
-        var b = btn(o.label, i === 0);
-        b.onclick = function () { ask.style.display = 'none'; resolve(o.value); };
-        r.appendChild(b);
-      });
+      options.forEach(function (o, i) { var b = btn(o.label, i === 0); b.onclick = function () { end(o.value); }; r.appendChild(b); });
       ask.appendChild(r);
     });
   }
-  function pdoc() { try { return popup && !popup.closed ? popup.document : null; } catch (e) { return null; } }
-  function plocation() { try { return popup.location.href; } catch (e) { return ''; } }
+  function pdoc() {
+    if (svc.sameTab) return document;
+    try { return popup && !popup.closed ? popup.document : null; } catch (e) { return null; }
+  }
+  function purl() { try { return new URL(svc.sameTab ? location.href : popup.location.href); } catch (e) { return null; } }
+  function checkDenied() {
+    var d = pdoc();
+    if (d && /^\s*access denied/i.test(d.title)) { denied = true; stopped = true; }
+    return denied;
+  }
   async function waitFor(fn, ms) {
     var t0 = Date.now();
     while (Date.now() - t0 < ms && !stopped) {
+      if (checkDenied()) return null;
       try { var v = fn(); if (v) return v; } catch (e) {}
-      await sleep(350);
+      await sleep(300);
     }
     return null;
   }
   async function nav(path) {
+    if (stopped) return;
     var d0 = pdoc();
     if (d0) d0.__bbOld = true;
     popup.location.href = new URL(path, location.origin).href;
     await waitFor(function () { var d = pdoc(); return d && !d.__bbOld && d.readyState !== 'loading' && d.body; }, 20000);
-    await sleep(1200);
+    await sleep(800);
   }
   function deepAll(root, sel) {
     var out = [];
     (function walk(r) {
-      r.querySelectorAll(sel).forEach(function (e) { out.push(e); });
+      r.querySelectorAll(sel).forEach(function (e) { if (!panel.contains(e)) out.push(e); });
       r.querySelectorAll('*').forEach(function (e) { if (e.shadowRoot) walk(e.shadowRoot); });
     })(root);
     return out;
   }
-  function titleOf(a) {
-    var c = [];
-    var card = a.closest('[data-card-title]');
-    if (card) c.push(card.getAttribute('data-card-title'));
-    c.push(a.getAttribute('data-track-property-media-title'));
-    a.querySelectorAll('img[alt]').forEach(function (im) { c.push(im.getAttribute('alt')); });
-    c.push(a.getAttribute('aria-label'), a.getAttribute('title'));
-    var fb = a.querySelector('.fallback-text, h2, h3, h4');
-    if (fb) c.push(fb.textContent);
-    var it = (a.innerText || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-    if (it.length) c.push(it[0]);
-    for (var k = 0; k < c.length; k++) { var t = clean(c[k]); if (t && t.length < 160) return t; }
-    return '';
+  function outside(e) { return !e.closest('header, nav, footer'); }
+  function names(it) { return [it.t, it.o, it.l].filter(Boolean); }
+  function unyear(t) { return clean(t).replace(/\s*\((18|19|20)\d{2}\)$/, ''); }
+  function exact(it, t) {
+    var n = norm(unyear(t)), b = bare(unyear(t));
+    return !!n && names(it).some(function (x) { return norm(x) === n || (!!b && bare(x) === b); });
   }
+  function yearOk(it, y) { return !it.y || !y || Math.abs(Number(it.y) - Number(y)) <= 1; }
+  function yearIn(it, root) {
+    if (!it.y) return true;
+    var y = Number(it.y);
+    return new RegExp('(^|\\D)(' + (y - 1) + '|' + y + '|' + (y + 1) + ')(?!\\d)').test(root.innerText || '');
+  }
+
+  /* ----- Search results ----- */
   function candidates(doc) {
     var out = [], seen = {};
-    deepAll(doc, 'a[href]').forEach(function (a) {
-      if (a.closest('header, nav, footer')) return;
+    deepAll(doc, svc.cards).forEach(function (a) {
+      if (!outside(a) || a.closest('[role="dialog"], [aria-modal="true"]')) return;
       var m = (a.getAttribute('href') || '').match(svc.re);
-      if (!m) return;
-      var t = titleOf(a); if (!t) return;
-      var k = m[1]; if (seen[k]) return; seen[k] = 1;
-      out.push({ t: t, el: a, m: m, href: a.getAttribute('href') });
+      if (key !== 'filmin' && key !== 'netflix' && !m) return;
+      var card = a.closest('[data-card-title]');
+      var type = (a.getAttribute('data-track-property-media-type') || (card && card.getAttribute('data-card-entity-type')) || '').toLowerCase();
+      if (/serie|season|tv|show|episod/.test(type)) return;
+      var lines = (a.innerText || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var t = clean((card && card.getAttribute('data-card-title')) || a.getAttribute('data-track-property-media-title') || a.getAttribute('aria-label') || lines[0]);
+      if (!t) return;
+      var raw = String(a.getAttribute('aria-label') || '').replace(/[\u2066-\u2069]/g, '');
+      var y = (raw.match(/(?:año de estreno|release year)\D{0,6}(\d{4})/i) || [])[1] || (t.match(/\(((?:18|19|20)\d{2})\)$/) || [])[1] ||
+        lines.filter(function (x) { return /^(18|19|20)\d{2}$/.test(x); })[0] || '';
+      var k = m ? m[1] : 't:' + t; if (seen[k]) return; seen[k] = 1;
+      out.push({ t: t, y: y, el: a, id: m ? m[1] : '', href: a.getAttribute('href') || '' });
     });
-    if (!out.length) {
-      deepAll(doc, '[data-track-property-media-title]').forEach(function (e) {
-        if (e.closest('header, nav, footer')) return;
-        var ty = (e.getAttribute('data-track-property-media-type') || '').toLowerCase();
-        if (/serie|season|tv|show|episod/.test(ty)) return;
-        var t = clean(e.getAttribute('data-track-property-media-title'));
-        if (!t || seen['t:' + t]) return; seen['t:' + t] = 1;
-        var a = e.closest('a[href]');
-        out.push({ t: t, el: e, m: null, href: a ? a.getAttribute('href') : '' });
-      });
-    }
     return out;
   }
-  function names(it) { return [it.t, it.o, it.l].filter(Boolean); }
-  function exact(it, t) {
-    var n = norm(t), b = bare(t);
-    return names(it).some(function (x) { return norm(x) === n || bare(x) === b; });
+  async function settled(ms, ok) {
+    var last = '';
+    var res = await waitFor(function () {
+      if (ok && !ok()) return null;
+      var c = candidates(pdoc()), sig = c.map(function (x) { return x.id + x.t; }).join('|');
+      var same = sig && sig === last; last = sig;
+      return same ? c : null;
+    }, ms);
+    return res || [];
   }
-  function listButtons(doc) {
-    var dlg = deepAll(doc, '[role="dialog"], [aria-modal="true"], .previewModal--wrapper, .detail-modal').filter(function (d) { var r = d.getBoundingClientRect(); return r.width > 200 && r.height > 200; })[0];
-    var root = dlg || doc;
-    var h1 = (dlg || doc).querySelector('h1, h2');
-    var adds = [], rems = [], all = [];
-    deepAll(root, 'button, [role="button"], a[role="button"], [data-uia*="list" i], [data-testid*="list" i]').forEach(function (e) {
-      if (e.closest('header, nav, footer')) return;
-      var r = e.getBoundingClientRect(); if (r.width === 0 && r.height === 0) return;
-      var l = labelOf(e); if (!l) return;
-      all.push(l.slice(0, 120));
-      var inCard = !!e.closest('li, [class*="card" i], [data-card-title], [class*="tile" i]');
-      var after = h1 ? !!(h1.compareDocumentPosition(e) & 4) : true;
-      var score = (inCard ? 0 : 2) + (after ? 1 : 0);
-      if (REM.test(l)) rems.push({ e: e, s: score });
-      else if (ADD.test(l)) adds.push({ e: e, s: score });
-    });
-    var best = function (arr) { arr.sort(function (x, y) { return y.s - x.s; }); return arr.length && arr[0].s > 0 ? arr[0].e : null; };
-    return { add: best(adds), rem: best(rems), all: all };
+  function setValue(inp, v) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(inp, v);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  async function typeSearch(q) {
-    var doc = pdoc(); if (!doc) return;
-    var sel = 'input[type="search"], input[name*="search" i], input[name="q"], input[placeholder*="busca" i], input[placeholder*="search" i], input[aria-label*="busca" i], input[aria-label*="search" i], [role="searchbox"]';
-    var inp = deepAll(doc, sel)[0];
+  /* HBO Max shows "Access Denied" in a separate window, so there we use the site's own search box in this tab. */
+  async function searchInTab(q) {
+    var find = function () { return deepAll(document, 'input[data-testid="searchBar_field"]').filter(visible)[0]; };
+    var inp = find();
     if (!inp) {
-      var tog = deepAll(doc, 'button, a, [role="button"]').filter(function (e) { return /(buscar|búsqueda|search)/i.test(labelOf(e)); })[0];
-      if (tog) { tog.click(); inp = await waitFor(function () { return deepAll(pdoc(), sel)[0]; }, 4000); }
+      var b = deepAll(document, '[data-testid="search_button"]')[0];
+      if (!b) return [];
+      b.click();
+      inp = await waitFor(find, 10000);
     }
-    if (!inp) return;
-    inp.focus();
-    var setter = Object.getOwnPropertyDescriptor(popup.HTMLInputElement.prototype, 'value').set;
-    setter.call(inp, q);
-    inp.dispatchEvent(new popup.Event('input', { bubbles: true }));
-    inp.dispatchEvent(new popup.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-    var form = inp.closest('form'); if (form && form.requestSubmit) { try { form.requestSubmit(); } catch (e) {} }
-    await sleep(2500);
+    if (!inp) return [];
+    inp.focus(); setValue(inp, ''); await sleep(400);
+    inp = find() || inp; inp.focus(); setValue(inp, q); await sleep(1200);
+    return settled(10000, function () { return norm(new URLSearchParams(location.search).get('q')) === norm(q); });
   }
-  var trace = [];
+  async function search(q) {
+    if (svc.sameTab) return searchInTab(q);
+    var enc = encodeURIComponent(key === 'filmin' ? q.replace(/[\/\\?#%]+/g, ' ') : q);
+    await nav(svc.search.split('{q}').join(enc));
+    return settled(10000);
+  }
   function snap(step, cands) {
     var d = pdoc(); if (!d) { trace.push({ step: step, page: null }); return; }
-    var path = function (h) { return String(h || '').split(/[?#]/)[0].slice(0, 90); };
-    var main = function (e) { return !e.closest('header, nav, footer'); };
-    var o = { step: step, path: path(plocation()), h1: ((d.querySelector('h1') || {}).innerText || '').slice(0, 80), found: (cands || []).slice(0, 12).map(function (c) { return c.t; }) };
-    o.inputs = deepAll(d, 'input').slice(0, 6).map(function (i) { return [i.type, i.name, i.placeholder, i.getAttribute('aria-label')].join('|'); });
-    o.links = deepAll(d, 'a').filter(main).slice(0, 25).map(function (a) { return titleOf(a).slice(0, 50) + ' -> ' + path(a.getAttribute('href')); });
-    o.buttons = listButtons(d).all.slice(0, 25);
-    var img = deepAll(d, 'img[alt]').filter(main)[0], box = img && (img.closest('a, li, article') || img.parentElement);
-    if (box) o.card = box.outerHTML.replace(/\s+/g, ' ').replace(/(src|srcset|href)="[^"]*"/g, function (m, k) { return k === 'href' ? 'href="' + path(m.slice(6, -1)) + '"' : ''; }).slice(0, 900);
+    var u = purl();
+    var o = { step: step, path: u ? u.pathname : '', title: d.title.slice(0, 60), h1: ((d.querySelector('h1') || {}).innerText || '').slice(0, 80) };
+    if (cands) o.found = cands.slice(0, 12).map(function (c) { return c.t + (c.y ? ' (' + c.y + ')' : ''); });
+    o.buttons = deepAll(d, 'button, [role="button"]').filter(function (e) { return outside(e) && visible(e); }).slice(0, 25).map(function (e) { return labelOf(e).slice(0, 100); });
+    if (!cands || !cands.length) o.links = deepAll(d, 'a').filter(function (e) { return outside(e) && visible(e); }).slice(0, 15).map(function (a) { return labelOf(a).slice(0, 60) + ' -> ' + String(a.getAttribute('href') || '').split(/[?#]/)[0]; });
     trace.push(o);
   }
-  async function findDetail(it, setStep) {
+
+  /* ----- The film's own list button, never the ones on suggestions ----- */
+  function listButton(id) {
+    var d = pdoc(), u = purl(); if (!d || !u) return null;
+    var e, l;
+    if (key === 'filmin') {
+      e = deepAll(d, 'button[data-track-property-content-id="add_to_playlist_button"]').filter(visible)[0];
+      if (!e) return null;
+      l = aria(e) || clean(e.innerText);
+      return { e: e, root: d.body, t: clean(e.getAttribute('data-track-property-media-title')), on: /^(guardado|guardat|saved)/i.test(l) ? true : (/^(guardar|desar|desa|save)/i.test(l) ? false : null) };
+    }
+    if (key === 'netflix') {
+      if (!id || (u.searchParams.get('jbv') !== id && u.pathname.indexOf('/title/' + id) < 0)) return null;
+      var sel = '[data-uia="add-to-my-list"], [data-uia="add-to-my-list-added"]';
+      e = deepAll(d, sel).filter(function (x) { return visible(x) && x.closest('[role="dialog"], [aria-modal="true"]'); })[0];
+      if (!e || e.closest('[class*="titleCard" i], [data-uia*="titleCard" i], [class*="moreLikeThis" i], [data-uia*="more-like" i], li, article')) return null;
+      return { e: e, root: e.closest('[role="dialog"], [aria-modal="true"]'), t: '', on: e.getAttribute('data-uia') === 'add-to-my-list-added' };
+    }
+    if (id && u.pathname.toLowerCase().indexOf(id.toLowerCase()) < 0) return null;
+    if (key === 'max') {
+      e = deepAll(d, 'button[data-testid="myList_button"]').filter(visible)[0]; if (!e) return null;
+      l = aria(e);
+      return { e: e, root: d.body, t: l.indexOf(':') > 0 ? l.slice(l.indexOf(':') + 1).trim() : '', on: /^(quitar|eliminar|remove)/i.test(l) ? true : (/^(añadir|add)/i.test(l) ? false : null) };
+    }
+    var ADD = /^(añadir a (mi lista|la lista de seguimiento)|add to (my list|watchlist))/i, REM = /^((eliminar|quitar) de (mi lista|la lista de seguimiento)|remove from (my list|watchlist))/i;
+    e = deepAll(d, 'button').filter(function (x) { return visible(x) && outside(x) && !x.closest('article, li, [data-card-title], [data-testid="card"]') && (ADD.test(aria(x)) || REM.test(aria(x))); })[0];
+    if (!e) return null;
+    return { e: e, root: d.body, t: clean((d.querySelector('h1') || {}).innerText), on: REM.test(aria(e)) };
+  }
+
+  /* ----- Filmin's "save to a list" dialog ----- */
+  function filminDialog() {
+    var d = pdoc(), LATER = /^(para ver despu[eé]s|per veure despr[eé]s|watch later)$/i;
+    var lab = deepAll(d, 'span, p, div, label, button, li').filter(function (e) { return visible(e) && outside(e) && LATER.test((e.innerText || '').trim()); });
+    if (!lab.length) return null;
+    var leaf = lab[lab.length - 1], box = leaf, save = null;
+    while (box && box !== d.body && !save) {
+      box = box.parentElement;
+      if (box) save = deepAll(box, 'button').filter(function (b) { return visible(b) && /^(guardar|desar|desa|save)$/i.test((b.innerText || '').trim()) && b.getAttribute('data-track-property-content-id') !== 'add_to_playlist_button'; })[0];
+    }
+    if (!save) return null;
+    /* The row is the largest block around the label that holds this list only. */
+    var r = leaf;
+    while (r.parentElement && r.parentElement !== box && LATER.test((r.parentElement.innerText || '').trim())) r = r.parentElement;
+    var hit = r.closest('button, label, [role="checkbox"]') || r.querySelector('button, label, [role="checkbox"], input[type="checkbox"]') || r;
+    var on = function () {
+      var i = r.querySelector('input[type="checkbox"]'), a = r.matches('[aria-checked]') ? r : r.querySelector('[aria-checked]');
+      if (i) return i.checked;
+      if (a) return a.getAttribute('aria-checked') === 'true';
+      if (/checkbox-checked/.test(r.outerHTML)) return true;
+      return /checkbox/.test(r.outerHTML) ? false : null;
+    };
+    return { box: box, row: r, hit: hit, save: save, on: on };
+  }
+  function dialogHtml(dl) { return dl ? dl.box.outerHTML.replace(/\s+/g, ' ').slice(0, 3000) : null; }
+  async function filminSave(b, wasSaved) {
+    b.e.click();
+    var dl = await waitFor(filminDialog, 6000);
+    if (!dl || dl.on() === null) { diagLog.push({ step: 'filmin-dialog', html: dialogHtml(dl) }); snap('filmin-dialog'); return 'nobutton'; }
+    await sleep(600); dl = filminDialog() || dl;
+    if (dl.on()) return 'already';
+    if (dry.checked) { diagLog.push({ step: 'filmin-dialog', html: dialogHtml(dl) }); return 'ready'; }
+    dl.hit.click();
+    dl = await waitFor(function () { var x = filminDialog(); return x && x.on() === true ? x : null; }, 3000);
+    if (!dl) { diagLog.push({ step: 'filmin-tick', html: dialogHtml(filminDialog()) }); return 'nobutton'; }
+    dl.save.click();
+    var ok = await waitFor(function () { var x = listButton(''); return x && x.on === true && !filminDialog(); }, 7000);
+    if (ok && wasSaved) {
+      listButton('').e.click();
+      dl = await waitFor(filminDialog, 6000); await sleep(600); dl = filminDialog() || dl;
+      ok = dl && dl.on() === true;
+    }
+    return ok ? 'added' : 'clicked';
+  }
+
+  async function openPick(it, pick) {
+    if (svc.click) {
+      pick.el.click();
+      await waitFor(function () { var u = purl(); var m = (u.pathname + u.search).match(svc.re); return m && (!pick.id || m[1].toLowerCase() === pick.id.toLowerCase()); }, 10000);
+      var u = purl(), m = u && (u.pathname + u.search).match(svc.re);
+      if (!pick.id && m) pick.id = m[1];
+    } else await nav(pick.href);
+    var b = await waitFor(function () { return listButton(pick.id); }, 12000);
+    if (!b && key === 'netflix' && pick.id && !stopped) { await nav('/title/' + pick.id); b = await waitFor(function () { return listButton(pick.id); }, 10000); }
+    return b;
+  }
+  /* Returns { st } when the film can't be reached, or { b, t, sure } with its list button. */
+  async function locate(it, setStep) {
     trace = [];
     if (svc.direct) {
       var tried = {};
-      for (var i = 0; i < names(it).length; i++) {
+      for (var i = 0; i < names(it).length && !stopped; i++) {
         var s = slug(names(it)[i]); if (!s || tried[s]) continue; tried[s] = 1;
-        for (var j = 0; j < svc.direct.length; j++) {
-          setStep(S.opening);
-          await nav(svc.direct[j].replace('{slug}', s));
-          var ok = await waitFor(function () {
-            var d = pdoc(); if (!d) return null;
-            var h1 = d.querySelector('h1');
-            var b = listButtons(d);
-            return h1 && exact(it, h1.innerText) && (b.add || b.rem) ? true : null;
-          }, 6000);
-          if (ok) return true;
-          snap('direct');
-        }
+        setStep(S.opening);
+        await nav(svc.direct.replace('{slug}', encodeURIComponent(s)));
+        var b0 = await waitFor(function () { return listButton(''); }, 5000);
+        if (b0 && exact(it, b0.t) && yearIn(it, b0.root)) return { b: b0, t: b0.t, sure: true };
+        snap('direct');
       }
     }
     setStep(S.searching);
-    var cands = [];
-    var queries = [it.t, it.o].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
-    for (var qi = 0; qi < queries.length && !cands.length; qi++) {
-      for (var u = 0; u < svc.search.length && !cands.length; u++) {
-        await nav(svc.search[u].replace('{q}', encodeURIComponent(queries[qi])));
-        cands = (await waitFor(function () { var c = candidates(pdoc()); return c.length ? c : null; }, 8000)) || [];
-        snap('search-url', cands);
-      }
-      if (!cands.length) {
-        await typeSearch(queries[qi]);
-        cands = (await waitFor(function () { var c = candidates(pdoc()); return c.length ? c : null; }, 6000)) || [];
-        snap('search-box', cands);
-      }
+    var qs = names(it).filter(function (x, i, a) { return a.indexOf(x) === i; }), all = [], hits = [];
+    for (var q = 0; q < qs.length && !hits.length && !stopped; q++) {
+      all = await search(qs[q]);
+      hits = all.filter(function (c) { return exact(it, c.t) && yearOk(it, c.y); });
+      snap('search', all);
+      if (hits.length || !all.length) continue;
+      if (q === qs.length - 1) break;
     }
-    if (!cands.length) return false;
-    var pick = cands.filter(function (c) { return exact(it, c.t); })[0];
-    if (!pick && cb.checked) {
-      var opts = cands.slice(0, 4).map(function (c) { return { label: c.t, value: c }; });
+    if (stopped) return { st: denied ? 'blocked' : 'skipped' };
+    var same = hits.filter(function (c) { return it.y && c.y === String(it.y); });
+    if (same.length) hits = same;
+    var pick = hits.length === 1 ? hits[0] : null;
+    if (!pick && (hits.length || all.length)) {
+      if (!cb.checked) return { st: hits.length ? 'ambiguous' : 'notfound' };
+      var opts = (hits.length ? hits : all).slice(0, 5).map(function (c) { return { label: c.t + (c.y ? ' (' + c.y + ')' : ''), value: c }; });
       opts.push({ label: S.none, value: null });
       pick = await askUser(S.askPick(it.t + (it.y ? ' (' + it.y + ')' : '')), opts);
+      if (stopped) return { st: 'skipped' };
     }
-    if (!pick) return false;
+    if (!pick) return { st: 'notfound' };
     setStep(S.opening);
-    if (svc.open && pick.m) await nav(svc.open(pick.m));
-    else if (pick.href) await nav(pick.href);
-    else {
-      var before = plocation();
-      pick.el.click();
-      await waitFor(function () { return plocation() !== before ? true : null; }, 8000);
-      await sleep(1500);
-    }
-    return true;
+    var b = await openPick(it, pick);
+    if (stopped) return { st: denied ? 'blocked' : 'skipped' };
+    if (!b) { snap('no-button'); return { st: 'nobutton' }; }
+    if (b.t && key !== 'netflix' && norm(unyear(b.t)) !== norm(unyear(pick.t)) && !exact(it, b.t)) { snap('other-title'); return { st: 'ambiguous' }; }
+    return { b: b, t: b.t || pick.t, sure: !!(pick.y && yearOk(it, pick.y)) || yearIn(it, b.root), id: pick.id };
   }
   async function processItem(it, setStep) {
-    var found = await findDetail(it, setStep);
-    if (stopped) return 'skipped';
-    if (!found) { diagLog.push({ t: it.t, o: it.o, status: 'notfound', trace: trace }); return 'notfound'; }
-    var b = await waitFor(function () { var x = listButtons(pdoc()); return (x.add || x.rem) ? x : null; }, 8000);
-    if (!b) { diagLog.push({ t: it.t, url: plocation(), buttons: listButtons(pdoc() || document).all.slice(0, 40) }); return 'nobutton'; }
-    if (!b.add && b.rem) return 'already';
-    if (cb.checked) {
-      var h1 = (pdoc().querySelector('h1') || {}).innerText || it.t;
-      var ok = await askUser(S.askAdd(clean(h1).slice(0, 80)), [{ label: S.yes, value: true }, { label: S.no, value: false }]);
-      if (!ok) return 'skipped';
+    var r = await locate(it, setStep), b = r.b;
+    if (r.st) { if (r.st !== 'skipped') diagLog.push({ t: it.t, o: it.o, y: it.y, status: r.st, trace: trace }); return r.st; }
+    if (b.on === null) { snap('unknown-state'); diagLog.push({ t: it.t, status: 'nobutton', label: labelOf(b.e), trace: trace }); return 'nobutton'; }
+    if (b.on && key !== 'filmin') return 'already';
+    if (!r.sure && !cb.checked) { snap('no-year'); diagLog.push({ t: it.t, y: it.y, status: 'ambiguous', trace: trace }); return 'ambiguous'; }
+    if (dry.checked && key !== 'filmin') return 'ready';
+    if (cb.checked && !dry.checked) {
+      var ok = await askUser(S.askAdd(r.t.slice(0, 80)) + (r.sure ? '' : S.noYear(it.y)), [{ label: S.yes, value: true }, { label: S.no, value: false }]);
+      if (!ok || stopped) return 'skipped';
     }
-    b.add.click();
-    var conf = await waitFor(function () { var x = listButtons(pdoc()); return x.rem ? true : null; }, 5000);
-    if (!conf) diagLog.push({ t: it.t, url: plocation(), clicked: labelOf(b.add).slice(0, 120), buttons: listButtons(pdoc()).all.slice(0, 40) });
-    return conf ? 'added' : 'clicked';
+    /* Read the button again: the page may have changed while waiting. Never click one that is already on. */
+    b = listButton(r.id || ''); if (!b || b.on === null) return 'nobutton';
+    if (key === 'filmin') return filminSave(b, b.on);
+    if (b.on) return 'already';
+    b.e.click();
+    var done = await waitFor(function () { var x = listButton(r.id || ''); return x && x.on === true; }, 7000);
+    if (!done) { snap('after-click'); diagLog.push({ t: it.t, status: 'clicked', trace: trace }); }
+    return done ? 'added' : 'clicked';
   }
   function copyText(txt, cbk) {
     function fallback() {
@@ -1053,45 +1148,53 @@ function lbxdAdd() {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { cbk(true); }, fallback);
     else fallback();
   }
-  var ICON = { added: '✓', already: '✓', clicked: '?', notfound: '✕', nobutton: '✕', skipped: '–', error: '!' };
+  var ICON = { added: '✓', already: '✓', ready: '○', clicked: '?', ambiguous: '?', notfound: '✕', nobutton: '✕', skipped: '–', blocked: '!', error: '!' };
+  var GOOD = { added: 1, already: 1, ready: 1 };
 
   startB.onclick = async function () {
     var q;
     try { var m = ta.value.match(/LBXQ1(\{[\s\S]*\})/); q = m ? JSON.parse(m[1]) : null; } catch (e) { q = null; }
-    if (!q || !q.items || !q.items.length) { status.textContent = S.badQueue; status.style.color = '#ec7a6c'; return; }
-    if (q.svc && SV[q.svc] && q.svc !== key) { status.textContent = S.wrongSvc(SV[q.svc].name, svc.name); status.style.color = '#ec7a6c'; return; }
-    popup = window.open(location.origin + '/', 'boxdbridge-add', 'width=1200,height=850');
-    if (!popup) { status.textContent = S.popup; status.style.color = '#ec7a6c'; return; }
-    status.style.color = '#94a5a8'; status.textContent = S.working;
-    ta.style.display = 'none'; cl.style.display = 'none';
+    if (!q || !q.items || !q.items.length) { bad(S.badQueue); return; }
+    if (q.svc && SV[q.svc] && q.svc !== key) { bad(S.wrongSvc(SV[q.svc].name, svc.name)); return; }
+    if (!svc.sameTab) {
+      popup = window.open(location.origin + '/', 'boxdbridge-add', 'width=1200,height=850');
+      if (!popup) { bad(S.popup); return; }
+    }
+    status.style.color = '#94a5a8'; status.textContent = svc.sameTab ? S.workingTab : S.working;
+    [ta, cAsk.l, cDry.l].forEach(function (e) { e.style.display = 'none'; });
     row.textContent = '';
-    var stopB = btn(S.stop, false); stopB.onclick = function () { stopped = true; };
+    var stopB = btn(S.stop, false); stopB.onclick = halt;
     row.appendChild(stopB);
-    await waitFor(function () { var d = pdoc(); return d && d.readyState !== 'loading' && d.body; }, 15000);
-    var results = [], nAdded = 0;
+    if (popup) await waitFor(function () { var d = pdoc(); return d && d.readyState !== 'loading' && d.body && purl().host === location.host; }, 15000);
+    var results = before.slice();
     for (var i = 0; i < q.items.length && !stopped; i++) {
       var it = q.items[i];
-      var li = el('li', ''); var lab = it.t + (it.y ? ' (' + it.y + ')' : '');
+      keep({ svc: key, ask: cb.checked, dry: dry.checked, left: q.items.slice(i), results: results });
+      var li = el('li', ''), lab = it.t + (it.y ? ' (' + it.y + ')' : '');
       li.textContent = '… ' + lab; log.appendChild(li); li.scrollIntoView({ block: 'nearest' });
-      var setStep = function (s) { li.textContent = '… ' + lab + ' · ' + s; };
       var st;
-      try { st = await processItem(it, setStep); } catch (e) { st = 'error'; diagLog.push({ t: it.t, error: String(e && e.message || e) }); }
-      if (st === 'added' || st === 'already') nAdded++;
+      try { st = await processItem(it, (function (li, lab) { return function (s) { li.textContent = '… ' + lab + ' · ' + s; }; })(li, lab)); }
+      catch (e) { st = 'error'; diagLog.push({ t: it.t, error: String(e && e.message || e) }); }
+      if (denied) st = 'blocked';
+      else if (stopped && !GOOD[st] && st !== 'clicked') st = 'skipped';
       li.textContent = ICON[st] + ' ' + lab + ' · ' + S[st];
-      li.style.color = (st === 'added' || st === 'already') ? '#7cc3cc' : (st === 'skipped' ? '#94a5a8' : '#ec7a6c');
+      li.style.color = GOOD[st] ? '#7cc3cc' : (st === 'skipped' ? '#94a5a8' : '#ec7a6c');
       results.push({ tmdb: it.tmdb || '', t: it.t, y: it.y || '', st: st });
       await sleep(700);
     }
-    try { popup.close(); } catch (e) {}
-    status.textContent = S.done(nAdded, results.length);
+    keep(null);
+    try { if (popup) popup.close(); } catch (e) {}
+    var n = results.filter(function (x) { return GOOD[x.st]; }).length;
+    if (denied) bad(S.denied); else status.textContent = (dry.checked ? S.doneDry : S.done)(n, results.length);
     row.textContent = '';
-    var payload = 'LBXR1' + JSON.stringify({ svc: key, at: new Date().toISOString(), results: results });
+    var payload = 'LBXR1' + JSON.stringify({ svc: key, dry: dry.checked, at: new Date().toISOString(), results: results });
     var cp = btn(S.copyRes, true);
     cp.onclick = function () { copyText(payload, function (ok) { info.textContent = ok ? S.copied : S.copyFail; }); };
-    var dg = btn(S.diag, false);
-    dg.onclick = function () { copyText(JSON.stringify({ svc: key, url: location.href, log: diagLog }, null, 1), function (ok) { info.textContent = ok ? S.diagOk : S.copyFail; }); };
+    var dg = btn(S.diag, dry.checked);
+    dg.onclick = function () { copyText(JSON.stringify({ svc: key, dry: dry.checked, results: results, log: diagLog }, null, 1), function (ok) { info.textContent = ok ? S.diagOk : S.copyFail; }); };
     var cx = btn(S.close, false); cx.onclick = function () { panel.remove(); };
-    row.append(cp, dg, cx);
+    if (!dry.checked) row.append(cp);
+    row.append(dg, cx);
   };
 }
 
@@ -1214,11 +1317,11 @@ function lbxdAdd() {
     ,
       w5h: 'Add them to your lists', bm2Label: 'Add to my list',
       w5p: 'Drag this second bookmark to your bookmarks bar too. It opens each film on the service, checks it is the right one and clicks its “add to list” button.',
-      w5steps: 'For each service: copy its queue here, open the service in this browser, click “Add to my list” and paste the queue. When it finishes, copy the result and paste it in step 3. Allow pop-ups for the service if the browser asks.',
+      w5steps: 'For each service: copy its queue here, open the service in this browser, click “Add to my list” and paste the queue. When it finishes, copy the result and paste it in step 3. Allow pop-ups for the service if the browser asks. Tick “Check only” the first time to see what it finds without adding anything. HBO Max works in the same tab.',
       qBtn: function (n, c) { return 'Copy ' + n + ' queue (' + c + ')'; }, qNone: 'No films waiting to be added. Check availability first (step 4).',
       qCopied: function (n, c) { return n + ' queue copied: ' + c + ' films. Open ' + n + ' and click “Add to my list”.'; },
       qTitles: 'Getting Spanish and original titles from TMDB…',
-      rApplied: function (n, a, nf) { return n + ': ' + a + ' in your list, ' + nf + ' not found there (marked as not available).'; },
+      rApplied: function (n, a, nf, p) { return n + ': ' + a + ' in your list, ' + nf + ' not found there (marked as not available)' + (p ? ', ' + p + ' still pending' : '') + '.'; },
       stListed: 'in your list',
       viewsAria: 'Mode', tabImport: 'Streaming → Letterboxd', tabWhere: 'Letterboxd → Streaming',
       w1h: 'Your setup',
@@ -1277,11 +1380,11 @@ function lbxdAdd() {
     ,
       w5h: 'Añádelas a tus listas', bm2Label: 'Añadir a mi lista',
       w5p: 'Arrastra también este segundo marcador a la barra. Abre cada película en el servicio, comprueba que es la correcta y pulsa su botón de “añadir a la lista”.',
-      w5steps: 'Para cada servicio: copia aquí su cola, abre el servicio en este navegador, pulsa “Añadir a mi lista” y pega la cola. Al terminar, copia el resultado y pégalo en el paso 3. Si el navegador lo pide, permite las ventanas emergentes de ese servicio.',
+      w5steps: 'Para cada servicio: copia aquí su cola, abre el servicio en este navegador, pulsa “Añadir a mi lista” y pega la cola. Al terminar, copia el resultado y pégalo en el paso 3. Si el navegador lo pide, permite las ventanas emergentes de ese servicio. La primera vez marca “Solo comprobar” para ver qué encuentra sin añadir nada. HBO Max funciona en la misma pestaña.',
       qBtn: function (n, c) { return 'Copiar cola de ' + n + ' (' + c + ')'; }, qNone: 'No hay películas pendientes de añadir. Consulta antes la disponibilidad (paso 4).',
       qCopied: function (n, c) { return 'Cola de ' + n + ' copiada: ' + c + ' películas. Abre ' + n + ' y pulsa “Añadir a mi lista”.'; },
       qTitles: 'Sacando de TMDB los títulos en castellano y originales…',
-      rApplied: function (n, a, nf) { return n + ': ' + a + ' en tu lista, ' + nf + ' no encontradas allí (marcadas como no disponibles).'; },
+      rApplied: function (n, a, nf, p) { return n + ': ' + a + ' en tu lista, ' + nf + ' no encontradas allí (marcadas como no disponibles)' + (p ? ', ' + p + ' siguen pendientes' : '') + '.'; },
       stListed: 'en tu lista',
       viewsAria: 'Modo', tabImport: 'Streaming → Letterboxd', tabWhere: 'Letterboxd → Streaming',
       w1h: 'Tu configuración',
@@ -1713,16 +1816,19 @@ function lbxdAdd() {
   }
   function applyResults(r) {
     var sv = svcById(r.svc); if (!sv) return false;
-    var nA = 0, nF = 0;
+    var nA = 0, nF = 0, nP = 0;
+    /* If nothing at all was reached, the bookmark probably broke: don't blame availability. */
+    var worked = !r.dry && (r.results || []).some(function (x) { return x.st === 'added' || x.st === 'already'; });
     (r.results || []).forEach(function (x) {
       var it = wItems.filter(function (i) { return (x.tmdb && i.tmdb === x.tmdb); })[0] ||
         wItems.filter(function (i) { return norm(i.loc || i.title) === norm(x.t) && (!x.y || !i.year || String(i.year) === String(x.y)); })[0];
       if (!it) return;
       if (x.st === 'added' || x.st === 'already') { it.listed = it.listed || {}; it.listed[sv.id] = r.at || new Date().toISOString(); nA++; }
-      else if (x.st === 'notfound' || x.st === 'nobutton') { it.man = it.man || {}; it.man[sv.id] = false; nF++; }
+      else if (x.st === 'notfound' && worked) { it.man = it.man || {}; it.man[sv.id] = false; nF++; }
+      else nP++;
     });
     wSave(); wRender();
-    msg('wAddMsg', T('rApplied')(sv.name, nA, nF), 'ok');
+    msg('wAddMsg', T('rApplied')(sv.name, nA, nF, nP), 'ok');
     return true;
   }
   var checking = false;
