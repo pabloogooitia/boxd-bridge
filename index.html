@@ -59,6 +59,7 @@ td.when { font-size: 12px; color: var(--muted); white-space: nowrap; font-varian
 td.ft a { color: var(--ink); text-decoration: none; }
 td.ft a:hover { text-decoration: underline; }
 .attrib { font-size: 12px; }
+.ver { font: 500 13px var(--font-mono); letter-spacing: 0; color: var(--muted); vertical-align: middle; }
 header.top { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .lang button { border: 0; border-radius: 0; padding: 6px 12px; font: 600 13px var(--font-mono); background: transparent; color: var(--muted); }
@@ -117,7 +118,7 @@ code { font-family: var(--font-mono); font-size: 12.5px; background: var(--chip)
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Boxd Bridge</h1>
+      <h1>Boxd Bridge <span class="ver" id="ver"></span></h1>
       <p data-i18n="lede"></p>
     </div>
     <div class="lang" role="group" aria-label="Language / Idioma">
@@ -315,7 +316,7 @@ code { font-family: var(--font-mono); font-size: 12.5px; background: var(--chip)
 <script>
 /* ---------- Grabber: runs inside each streaming site ---------- */
 function lbxdGrab() {
-  var LANG = '__LANG__';
+  var LANG = '__LANG__', VER = '__VER__';
   var S = LANG === 'es' ? {
     grabbing: 'Capturando ', myList: ' · Mi lista', scrolling: 'Bajando por la página para cargar toda la lista…',
     stop: 'Parar y usar lo cargado', paging: 'Recorriendo la fila… ', titles: ' títulos', loading: 'Cargando… ', found: ' títulos encontrados',
@@ -500,7 +501,7 @@ function lbxdGrab() {
       var box = e.closest('li, article, [class*="card" i], [class*="item" i]') || e.parentElement || e;
       return box.outerHTML.replace(/\s+/g, ' ').slice(0, 1200);
     });
-    return ['URL: ' + location.href, 'Links (' + Object.keys(hrefs).length + '): ' + Object.keys(hrefs).slice(0, 60).join(' | ')].concat(secHtml, ['', 'Cards:', cards.join('\n\n---\n\n')]).join('\n');
+    return ['v' + VER, 'URL: ' + location.href, 'Links (' + Object.keys(hrefs).length + '): ' + Object.keys(hrefs).slice(0, 60).join(' | ')].concat(secHtml, ['', 'Cards:', cards.join('\n\n---\n\n')]).join('\n');
   }
   function specificCollect() {
     var seen = {}, items = [];
@@ -542,7 +543,7 @@ function lbxdGrab() {
       color: primary ? '#1a1206' : '#e6ecea'
     });
   }
-  var head = el('div', S.grabbing + sourceName, { font: '700 16px system-ui, sans-serif' });
+  var head = el('div', S.grabbing + sourceName + ' · v' + VER, { font: '700 16px system-ui, sans-serif' });
   var status = el('div', S.scrolling, { color: '#94a5a8' });
   var list = el('ol', '', { margin: '0', padding: '0 0 0 22px', overflowY: 'auto', maxHeight: '40vh', color: '#cfd8d6', fontSize: '13px' });
   var rowB = el('div', '', { display: 'flex', flexWrap: 'wrap', gap: '8px' });
@@ -743,7 +744,7 @@ function lbxdGrab() {
 
 /* ---------- Adder: runs inside each streaming site and adds queued films to its list ---------- */
 function lbxdAdd() {
-  var LANG = '__LANG__';
+  var LANG = '__LANG__', VER = '__VER__';
   var S = LANG === 'es' ? {
     head: 'Añadir a mi lista · ', unknown: 'Este marcador funciona en Netflix, Prime Video, HBO Max y Filmin.',
     pastePh: 'Pega aquí la cola que has copiado en Boxd Bridge', confirm: 'Preguntarme antes de cada película (si no, añade las seguras y deja las dudosas para el final)', review: function (n) { return 'Revisar ' + n + (n === 1 ? ' posible' : ' posibles'); }, dry: 'Solo comprobar, sin añadir nada',
@@ -752,7 +753,7 @@ function lbxdAdd() {
     popup: 'El navegador ha bloqueado la ventana. Permite las ventanas emergentes para este sitio y pulsa Empezar otra vez.',
     working: 'Trabajando en la ventana aparte. No la cierres.', workingTab: 'Trabajando en esta pestaña. No la toques hasta que termine.',
     resume: 'La página se recargó a medias. He recuperado lo que faltaba: pulsa Empezar para seguir.',
-    reading: 'Leyendo tu lista de Filmin para no tocar lo que ya tienes… ', noList: 'No he podido leer tu lista de Filmin, así que no he tocado nada.', lost: function (t) { return 'ATENCIÓN: he parado porque estas películas ya no aparecen en tu lista. Compruébalas: ' + t; },
+    reading: 'Leyendo tu lista de Filmin para no tocar lo que ya tienes… ', noList: 'No he podido leer tu lista de Filmin, así que no he tocado nada. Abre en esta pestaña Tu Filmin › Para ver después, espera a ver tus películas y pulsa el marcador desde ahí.', noVerify: ' No he podido releer tu lista al final: échale un vistazo.', lost: function (t) { return 'ATENCIÓN: he parado porque estas películas ya no aparecen en tu lista. Compruébalas: ' + t; },
     denied: 'El servicio ha denegado el acceso, así que he parado. No se ha marcado nada como no disponible.',
     searching: 'buscando…', opening: 'abriendo ficha…',
     added: 'añadida', already: 'ya estaba', ready: 'encontrada, lista para añadir', clicked: 'pulsado, sin confirmar', notfound: 'no encontrada', nobutton: 'no he podido usar el botón de lista', ambiguous: 'posible, por revisar', skipped: 'saltada', blocked: 'acceso denegado', error: 'error',
@@ -770,7 +771,7 @@ function lbxdAdd() {
     popup: 'The browser blocked the window. Allow pop-ups for this site and click Start again.',
     working: 'Working in a separate window. Don’t close it.', workingTab: 'Working in this tab. Leave it alone until it finishes.',
     resume: 'The page reloaded halfway. I recovered what was left: click Start to continue.',
-    reading: 'Reading your Filmin list so nothing you already have is touched… ', noList: 'I couldn’t read your Filmin list, so I haven’t touched anything.', lost: function (t) { return 'WARNING: I stopped because these films no longer show in your list. Please check them: ' + t; },
+    reading: 'Reading your Filmin list so nothing you already have is touched… ', noList: 'I couldn’t read your Filmin list, so I haven’t touched anything. Open Tu Filmin › Para ver después in this tab, wait until you see your films and click the bookmark there.', noVerify: ' I couldn’t re-read your list at the end: please have a look at it.', lost: function (t) { return 'WARNING: I stopped because these films no longer show in your list. Please check them: ' + t; },
     denied: 'The service denied access, so I stopped. Nothing was marked as not available.',
     searching: 'searching…', opening: 'opening page…',
     added: 'added', already: 'already there', ready: 'found, ready to add', clicked: 'clicked, not confirmed', notfound: 'not found', nobutton: 'couldn’t use the list button', ambiguous: 'possible, to review', skipped: 'skipped', blocked: 'access denied', error: 'error',
@@ -829,7 +830,7 @@ function lbxdAdd() {
   });
   window.__bbAdd = panel;
   var closeX = el('button', '×', { position: 'absolute', top: '8px', right: '10px', background: 'transparent', border: '0', color: '#94a5a8', font: '20px system-ui', cursor: 'pointer' });
-  var head = el('div', S.head + (svc ? svc.name : H), { font: '700 16px system-ui, sans-serif', paddingRight: '20px' });
+  var head = el('div', S.head + (svc ? svc.name : H) + ' · v' + VER, { font: '700 16px system-ui, sans-serif', paddingRight: '20px' });
   var status = el('div', '', { color: '#94a5a8', fontSize: '13px' });
   panel.append(closeX, head, status);
   document.body.appendChild(panel);
@@ -1078,26 +1079,53 @@ function lbxdAdd() {
     return false;
   }
   var mine = null, lost = [];
-  async function readList() {
-    await nav(svc.list);
-    var got = {}, last = -1, same = 0;
-    for (var i = 0; i < 150 && same < 4 && !stopped; i++) {
-      var d = pdoc(); if (!d || checkDenied()) return null;
-      deepAll(d, '[data-track-property-content-id="media_card"], [data-track-property-content-id="media_poster"]').forEach(function (e) {
-        var t = clean(e.getAttribute('data-track-property-media-title')); if (t && outside(e)) got[norm(unyear(t))] = t;
-      });
-      var n = Object.keys(got).length;
+  var onList = /ver-despues/.test(location.pathname), noVerify = false, listPath = onList ? location.pathname : '';
+  /* The real list lives under the person's own profile, /@name/para-ver-despues: find it from "Tu Filmin". */
+  async function openList() {
+    var there = function () { var u = purl(); return u && /\/@[^/]+\/para-ver-despues/.test(u.pathname) ? u.pathname : ''; };
+    if (listPath) { await nav(listPath); return; }
+    await nav('/tu-filmin');
+    var link = await waitFor(function () {
+      var d = pdoc(), a = deepAll(d, 'a[href*="/para-ver-despues"]').filter(function (x) { return /\/@[^/]+\/para-ver-despues/.test(x.getAttribute('href')); })[0];
+      return a || deepAll(d, 'a, button, [role="link"], [role="button"], [role="tab"]').filter(function (x) { return visible(x) && /^(para ver despu[eé]s|per veure despr[eé]s)/i.test((x.innerText || '').trim()); })[0];
+    }, 10000);
+    if (link) {
+      var h = link.getAttribute('href') || '';
+      if (/para-ver-despues/.test(h)) await nav(h);
+      else { link.click(); await waitFor(there, 10000); await sleep(1000); }
+    }
+    if (!there() && !/ver-despues/.test((purl() || {}).pathname || '')) await nav(svc.list);
+    listPath = there();
+  }
+  /* Reads the list from this tab when it is already open here, otherwise from the separate window. */
+  async function readList(inTab) {
+    if (!inTab) await openList();
+    var w = inTab ? window : popup, got = {}, n = 0, last = -1, same = 0, t0 = Date.now(), d = null;
+    while (!stopped && Date.now() - t0 < 240000) {
+      d = inTab ? document : pdoc(); if (!d || (!inTab && checkDenied())) return null;
+      var cards = deepAll(d, '[data-track-property-content-id="media_card"], [data-track-property-content-id="media_poster"]').filter(outside);
+      if (!cards.length) cards = deepAll(d, '[data-track-property-media-title]').filter(outside);
+      cards.forEach(function (e) { var t = clean(e.getAttribute('data-track-property-media-title')); if (t) got[norm(unyear(t))] = t; });
+      n = Object.keys(got).length;
       status.textContent = S.reading + n;
       same = n === last ? same + 1 : 0; last = n;
-      popup.scrollTo(0, d.documentElement.scrollHeight);
+      if (n ? same >= 4 : Date.now() - t0 > 25000) break;
+      w.scrollTo(0, d.documentElement.scrollHeight);
       await sleep(900);
     }
-    return stopped || !last || last < 0 || !/ver-despues/.test(purl().pathname) ? null : got;
+    if (stopped) return null;
+    var path = w.location.pathname;
+    if (n && /ver-despues/.test(path)) return got;
+    diagLog.push({ step: 'list', inTab: !!inTab, path: path.replace(/@[^/]+/, '@XXX'), title: d ? d.title.slice(0, 60) : '', cards: n, tracked: d ? deepAll(d, '[data-track-property-content-id]').length : 0,
+      headings: d ? deepAll(d, 'h1, h2').slice(0, 6).map(function (h) { return (h.innerText || '').slice(0, 60); }) : [],
+      images: d ? deepAll(d, 'main img[alt], img[alt]').filter(outside).slice(0, 3).map(function (i) { return (i.closest('a, article, li') || i).outerHTML.replace(/\s+/g, ' ').slice(0, 500); }) : [] });
+    return null;
   }
   function inMine(it, t) { return !!mine && (mine[norm(unyear(t))] || names(it).some(function (x) { return mine[norm(unyear(x))]; })); }
   /* Compare with the list as it was: everything that was there must still be there. */
   async function verifyList(results) {
-    var now = await readList(); if (!now) return;
+    var now = await readList(); if (!now) { noVerify = true; return; }
+    noVerify = false;
     lost = Object.keys(mine).filter(function (k) { return !now[k]; }).map(function (k) { return mine[k]; });
     results.forEach(function (x) { if (x.st === 'added' && x.page && !now[norm(unyear(x.page))]) x.st = 'clicked'; });
     if (lost.length) { stopped = true; diagLog.push({ step: 'lost', titles: lost }); }
@@ -1248,7 +1276,7 @@ function lbxdAdd() {
     if (popup) await waitFor(function () { var d = pdoc(); return d && d.readyState !== 'loading' && d.body && purl().host === location.host; }, 15000);
     var noList = false, saves = 0; lost = [];
     if (svc.list && !stopped) {
-      mine = await readList();
+      mine = (onList && await readList(true)) || await readList();
       if (!mine) { noList = !denied && !stopped; stopped = true; }
       else status.textContent = S.working;
     }
@@ -1272,13 +1300,13 @@ function lbxdAdd() {
     keep(null);
     try { if (popup) popup.close(); } catch (e) {}
     var n = results.filter(function (x) { return GOOD[x.st]; }).length;
-    if (lost.length) bad(S.lost(lost.join(', '))); else if (noList) bad(S.noList); else if (denied) bad(S.denied); else status.textContent = (dry.checked ? S.doneDry : S.done)(n, results.length);
+    if (lost.length) bad(S.lost(lost.join(', '))); else if (noList) bad(S.noList); else if (denied) bad(S.denied); else status.textContent = (dry.checked ? S.doneDry : S.done)(n, results.length) + (noVerify ? S.noVerify : '');
     row.textContent = '';
     var payload = 'LBXR1' + JSON.stringify({ svc: key, dry: dry.checked, at: new Date().toISOString(), results: results });
     var cp = btn(S.copyRes, true);
     cp.onclick = function () { copyText(payload, function (ok) { info.textContent = ok ? S.copied : S.copyFail; }); };
     var dg = btn(S.diag, dry.checked);
-    dg.onclick = function () { copyText(JSON.stringify({ svc: key, dry: dry.checked, results: results, log: diagLog }, null, 1), function (ok) { info.textContent = ok ? S.diagOk : S.copyFail; }); };
+    dg.onclick = function () { copyText(JSON.stringify({ v: VER, svc: key, dry: dry.checked, results: results, log: diagLog }, null, 1), function (ok) { info.textContent = ok ? S.diagOk : S.copyFail; }); };
     var cx = btn(S.close, false); cx.onclick = function () { panel.remove(); };
     var todo = items.filter(function (x) { return x.maybe && results.some(function (y) { return y.t === x.t && y.y === (x.y || '') && y.st === 'ambiguous'; }); });
     if (todo.length && !dry.checked && !denied) {
@@ -1377,6 +1405,8 @@ function lbxdAdd() {
     }) };
   }
 
+  var VERSION = '1.6.0';
+  $('ver').textContent = 'v' + VERSION;
   var LANG_KEY = 'boxd-bridge-lang';
   var lang = 'en';
   try { lang = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) {}
@@ -1592,9 +1622,9 @@ function lbxdAdd() {
     document.querySelectorAll('[data-i18n-title]').forEach(function (e) { e.setAttribute('title', T(e.getAttribute('data-i18n-title'))); });
     $('langEn').setAttribute('aria-pressed', lang === 'en');
     $('langEs').setAttribute('aria-pressed', lang === 'es');
-    bmCode = 'javascript:' + encodeURIComponent('(' + lbxdGrab.toString().replace('__LANG__', lang) + ')();void 0');
+    bmCode = 'javascript:' + encodeURIComponent('(' + lbxdGrab.toString().replace('__LANG__', lang).replace('__VER__', VERSION) + ')();void 0');
     $('bmLink').href = bmCode;
-    bmCode2 = 'javascript:' + encodeURIComponent('(' + lbxdAdd.toString().replace('__LANG__', lang) + ')();void 0');
+    bmCode2 = 'javascript:' + encodeURIComponent('(' + lbxdAdd.toString().replace('__LANG__', lang).replace('__VER__', VERSION) + ')();void 0');
     $('bmLink2').href = bmCode2;
     clearArmed = false;
     $('addMsg').textContent = ''; $('outMsg').textContent = '';
