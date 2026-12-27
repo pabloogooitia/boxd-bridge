@@ -54,6 +54,7 @@ table.wt td.c, table.wt th.c { text-align: center; width: 84px; }
 .cell.myes { border: 1.5px dashed var(--accent); color: var(--accent); background: transparent; }
 .cell.mno { border: 1.5px dashed var(--danger); color: var(--danger); }
 .cell.unk { color: var(--line); }
+.cell.listed { background: var(--teal); color: var(--bg); }
 td.when { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.ft a { color: var(--ink); text-decoration: none; }
 td.ft a:hover { text-decoration: underline; }
@@ -263,6 +264,20 @@ code { font-family: var(--font-mono); font-size: 12.5px; background: var(--chip)
               <button type="button" class="ghost" id="recheckBtn" data-i18n="wRecheck"></button>
             </div>
             <div class="msg" id="checkMsg" role="status"></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">5</div>
+          <div>
+            <h2 data-i18n="w5h"></h2>
+            <p data-i18n="w5p"></p>
+            <a class="bm" id="bmLink2" href="#" data-i18n-title="bmTitle">＋ <span data-i18n="bm2Label"></span></a>
+            <div class="row" style="margin-top:8px">
+              <button type="button" id="copyBm2" class="ghost" data-i18n="copyBm"></button>
+            </div>
+            <p class="note" data-i18n="w5steps"></p>
+            <div class="row" id="queueBtns" style="margin-top:8px"></div>
+            <div class="msg" id="queueMsg" role="status"></div>
           </div>
         </div>
       </aside>
@@ -726,6 +741,343 @@ function lbxdGrab() {
   }
 }
 
+/* ---------- Adder: runs inside each streaming site and adds queued films to its list ---------- */
+function lbxdAdd() {
+  var LANG = '__LANG__';
+  var S = LANG === 'es' ? {
+    head: 'Añadir a mi lista · ', unknown: 'Este marcador funciona en Netflix, Prime Video, HBO Max y Filmin.',
+    pastePh: 'Pega aquí la cola que has copiado en Boxd Bridge', confirm: 'Preguntarme antes de cada película',
+    start: 'Empezar', stop: 'Parar', close: 'Cerrar', badQueue: 'No entiendo lo pegado. Copia la cola otra vez desde Boxd Bridge.',
+    wrongSvc: function (a, b) { return 'Esta cola es de ' + a + ' y estás en ' + b + '. Abre ' + a + ' y pulsa el marcador allí.'; },
+    popup: 'El navegador ha bloqueado la ventana. Permite las ventanas emergentes para este sitio y pulsa Empezar otra vez.',
+    working: 'Trabajando en la ventana aparte. No la cierres.', searching: 'buscando…', opening: 'abriendo ficha…',
+    added: 'añadida', already: 'ya estaba', clicked: 'pulsado, sin confirmar', notfound: 'no encontrada', nobutton: 'sin botón de lista', skipped: 'saltada', error: 'error',
+    askAdd: function (t) { return '¿Añadir “' + t + '” a tu lista?'; }, yes: 'Añadir', no: 'Saltar',
+    askPick: function (t) { return 'No encuentro “' + t + '” exacta. ¿Es alguna de estas?'; }, none: 'Ninguna',
+    done: function (a, n) { return 'Terminado: ' + a + ' añadidas de ' + n + '. Copia el resultado y pégalo en Boxd Bridge.'; },
+    copyRes: 'Copiar resultado', copied: 'Copiado. Pégalo en Boxd Bridge, pestaña Letterboxd → Streaming.', copyFail: 'No se ha podido copiar.',
+    diag: 'Copiar diagnóstico', diagOk: 'Diagnóstico copiado.'
+  } : {
+    head: 'Add to my list · ', unknown: 'This bookmark works on Netflix, Prime Video, HBO Max and Filmin.',
+    pastePh: 'Paste the queue you copied in Boxd Bridge', confirm: 'Ask me before each film',
+    start: 'Start', stop: 'Stop', close: 'Close', badQueue: 'Couldn’t read what you pasted. Copy the queue again from Boxd Bridge.',
+    wrongSvc: function (a, b) { return 'This queue is for ' + a + ' and you are on ' + b + '. Open ' + a + ' and click the bookmark there.'; },
+    popup: 'The browser blocked the window. Allow pop-ups for this site and click Start again.',
+    working: 'Working in a separate window. Don’t close it.', searching: 'searching…', opening: 'opening page…',
+    added: 'added', already: 'already there', clicked: 'clicked, not confirmed', notfound: 'not found', nobutton: 'no list button', skipped: 'skipped', error: 'error',
+    askAdd: function (t) { return 'Add “' + t + '” to your list?'; }, yes: 'Add', no: 'Skip',
+    askPick: function (t) { return 'Can’t find an exact match for “' + t + '”. Is it one of these?'; }, none: 'None',
+    done: function (a, n) { return 'Finished: ' + a + ' added out of ' + n + '. Copy the result and paste it into Boxd Bridge.'; },
+    copyRes: 'Copy result', copied: 'Copied. Paste it into Boxd Bridge, Letterboxd → Streaming tab.', copyFail: 'Could not copy.',
+    diag: 'Copy diagnostics', diagOk: 'Diagnostics copied.'
+  };
+  if (window.__bbAdd) { try { window.__bbAdd.remove(); } catch (e) {} }
+  var H = location.hostname;
+  var SV = {
+    netflix: { name: 'Netflix', host: /(^|\.)netflix\.com$/, search: ['/search?q={q}'], re: /\/(?:watch|title)\/(\d+)/, open: function (m) { return '/browse?jbv=' + m[1]; } },
+    prime: { name: 'Prime Video', host: /(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/, search: /primevideo/.test(H) ? ['/search/ref=atv_nb_sug?ie=UTF8&phrase={q}'] : ['/gp/video/search/ref=atv_nb_sug?ie=UTF8&phrase={q}'], re: /\/detail\/(?:[^/?#]+\/)?([A-Z0-9]{8,})/i },
+    max: { name: 'HBO Max', host: /(^|\.)(hbomax\.com|max\.com)$/, search: ['/search?q={q}'], re: /\/movie\/(?:[^/?#]+\/)?([0-9a-f-]{8,})/i },
+    filmin: { name: 'Filmin', host: /(^|\.)filmin\.[a-z]+$/, direct: ['/pelicula/{slug}'], search: ['/buscador?q={q}', '/search?q={q}'], re: /\/(?:pelicula|corto|documental)\/([^/?#]+)/i }
+  };
+  var key = null;
+  Object.keys(SV).forEach(function (k) { if (!key && SV[k].host.test(H)) key = k; });
+  var svc = key ? SV[key] : null;
+
+  function el(tag, txt, st) { var e = document.createElement(tag); if (txt) e.textContent = txt; if (st) Object.assign(e.style, st); return e; }
+  function btn(txt, primary) {
+    return el('button', txt, {
+      font: '600 13px system-ui, sans-serif', padding: '7px 11px', borderRadius: '7px', cursor: 'pointer',
+      border: primary ? '1px solid #e39a3d' : '1px solid #3b4d53', background: primary ? '#e39a3d' : 'transparent',
+      color: primary ? '#1a1206' : '#e6ecea'
+    });
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function norm(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\u2066-\u2069]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function bare(t) { return norm(t).replace(/^(the|a|an|el|la|los|las|un|una|le|les|il|lo|der|die|das)\s+/, ''); }
+  function slug(t) { return norm(t).replace(/\s+/g, '-'); }
+  function clean(s) {
+    s = String(s || '');
+    if (/[\u2066-\u2069]/.test(s)) { var mm = s.match(/[^\u2066-\u2069]+/); s = mm ? mm[0] : ''; }
+    s = s.replace(/\s+/g, ' ').trim();
+    s = s.replace(/^(reproducir|play|watch|más información sobre|more info(rmation)? (about|on)|póster de|poster de|cartel de)\s+/i, '');
+    s = s.replace(/\.\s*((fila|row)\s*\d+|\d+\s*(de|of)\s*\d+\b|(año de estreno|release year)).*$/i, '');
+    return s.trim();
+  }
+  function labelOf(e) {
+    return [e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('data-uia'), e.getAttribute('data-testid'), e.getAttribute('data-automation-id'), (e.innerText || e.textContent || '').trim().slice(0, 80)]
+      .filter(Boolean).join(' | ');
+  }
+  var ADD = /(añadir|agregar|add|guardar|save)\b.{0,25}(mi lista|lista|my ?list|watch ?list|lista de seguimiento|ver despu[eé]s|ver m[aá]s tarde|para ver)|add-to-my-list|mylist-add|watchlist-add|add-to-watchlist|^\s*\+?\s*(mi lista|my list|ver despu[eé]s|ver m[aá]s tarde|lista de seguimiento|watchlist)\s*(\||$)/i;
+  var REM = /(quitar|eliminar|borrar|remove|delete)\b.{0,25}(lista|list|watch ?list|ver despu[eé]s|seguimiento)|remove-from-my-list|mylist-remove|watchlist-remove|en tu lista|en mi lista|in (your|my) (watch)?list|on my list|añadid[ao] a|added to/i;
+
+  var panel = el('div', '', {
+    position: 'fixed', top: '16px', right: '16px', zIndex: '2147483647', width: '360px', maxHeight: '86vh',
+    display: 'flex', flexDirection: 'column', gap: '10px', padding: '16px', borderRadius: '10px',
+    background: '#16242a', color: '#e6ecea', font: '14px/1.4 system-ui, sans-serif',
+    boxShadow: '0 12px 40px rgba(0,0,0,.45)', border: '1px solid #2a3a3f'
+  });
+  window.__bbAdd = panel;
+  var closeX = el('button', '×', { position: 'absolute', top: '8px', right: '10px', background: 'transparent', border: '0', color: '#94a5a8', font: '20px system-ui', cursor: 'pointer' });
+  var head = el('div', S.head + (svc ? svc.name : H), { font: '700 16px system-ui, sans-serif', paddingRight: '20px' });
+  var status = el('div', '', { color: '#94a5a8', fontSize: '13px' });
+  panel.append(closeX, head, status);
+  document.body.appendChild(panel);
+  var stopped = false, popup = null;
+  closeX.onclick = function () { stopped = true; try { if (popup) popup.close(); } catch (e) {} panel.remove(); };
+  if (!svc) { status.textContent = S.unknown; return; }
+
+  var ta = el('textarea', '', { width: '100%', height: '70px', fontSize: '11px', background: '#0f171a', color: '#e6ecea', border: '1px solid #2a3a3f', borderRadius: '6px', padding: '6px', boxSizing: 'border-box' });
+  ta.placeholder = S.pastePh;
+  var cl = el('label', '', { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '13px', color: '#cfd8d6' });
+  var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
+  cl.append(cb, document.createTextNode(S.confirm));
+  var row = el('div', '', { display: 'flex', gap: '8px', flexWrap: 'wrap' });
+  var startB = btn(S.start, true);
+  row.append(startB);
+  var ask = el('div', '', { display: 'none', flexDirection: 'column', gap: '8px', padding: '10px', borderRadius: '8px', background: '#22323a' });
+  var log = el('ol', '', { margin: '0', padding: '0 0 0 22px', overflowY: 'auto', maxHeight: '38vh', color: '#cfd8d6', fontSize: '13px' });
+  var info = el('div', '', { fontSize: '12px', color: '#7cc3cc', minHeight: '1em' });
+  panel.append(ta, cl, row, ask, log, info);
+
+  var diagLog = [];
+  function askUser(question, options) {
+    return new Promise(function (resolve) {
+      ask.textContent = ''; ask.style.display = 'flex';
+      ask.appendChild(el('div', question, { fontWeight: '600' }));
+      var r = el('div', '', { display: 'flex', gap: '6px', flexWrap: 'wrap' });
+      options.forEach(function (o, i) {
+        var b = btn(o.label, i === 0);
+        b.onclick = function () { ask.style.display = 'none'; resolve(o.value); };
+        r.appendChild(b);
+      });
+      ask.appendChild(r);
+    });
+  }
+  function pdoc() { try { return popup && !popup.closed ? popup.document : null; } catch (e) { return null; } }
+  function plocation() { try { return popup.location.href; } catch (e) { return ''; } }
+  async function waitFor(fn, ms) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms && !stopped) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(350);
+    }
+    return null;
+  }
+  async function nav(path) {
+    var d0 = pdoc();
+    if (d0) d0.__bbOld = true;
+    popup.location.href = new URL(path, location.origin).href;
+    await waitFor(function () { var d = pdoc(); return d && !d.__bbOld && d.readyState !== 'loading' && d.body; }, 20000);
+    await sleep(1200);
+  }
+  function deepAll(root, sel) {
+    var out = [];
+    (function walk(r) {
+      r.querySelectorAll(sel).forEach(function (e) { out.push(e); });
+      r.querySelectorAll('*').forEach(function (e) { if (e.shadowRoot) walk(e.shadowRoot); });
+    })(root);
+    return out;
+  }
+  function titleOf(a) {
+    var c = [];
+    var card = a.closest('[data-card-title]');
+    if (card) c.push(card.getAttribute('data-card-title'));
+    c.push(a.getAttribute('data-track-property-media-title'));
+    a.querySelectorAll('img[alt]').forEach(function (im) { c.push(im.getAttribute('alt')); });
+    c.push(a.getAttribute('aria-label'), a.getAttribute('title'));
+    var fb = a.querySelector('.fallback-text, h2, h3, h4');
+    if (fb) c.push(fb.textContent);
+    var it = (a.innerText || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (it.length) c.push(it[0]);
+    for (var k = 0; k < c.length; k++) { var t = clean(c[k]); if (t && t.length < 160) return t; }
+    return '';
+  }
+  function candidates(doc) {
+    var out = [], seen = {};
+    deepAll(doc, 'a[href]').forEach(function (a) {
+      if (a.closest('header, nav, footer')) return;
+      var m = (a.getAttribute('href') || '').match(svc.re);
+      if (!m) return;
+      var t = titleOf(a); if (!t) return;
+      var k = m[1]; if (seen[k]) return; seen[k] = 1;
+      out.push({ t: t, el: a, m: m, href: a.getAttribute('href') });
+    });
+    if (!out.length) {
+      deepAll(doc, '[data-track-property-media-title]').forEach(function (e) {
+        if (e.closest('header, nav, footer')) return;
+        var ty = (e.getAttribute('data-track-property-media-type') || '').toLowerCase();
+        if (/serie|season|tv|show|episod/.test(ty)) return;
+        var t = clean(e.getAttribute('data-track-property-media-title'));
+        if (!t || seen['t:' + t]) return; seen['t:' + t] = 1;
+        var a = e.closest('a[href]');
+        out.push({ t: t, el: e, m: null, href: a ? a.getAttribute('href') : '' });
+      });
+    }
+    return out;
+  }
+  function names(it) { return [it.t, it.o, it.l].filter(Boolean); }
+  function exact(it, t) {
+    var n = norm(t), b = bare(t);
+    return names(it).some(function (x) { return norm(x) === n || bare(x) === b; });
+  }
+  function listButtons(doc) {
+    var dlg = deepAll(doc, '[role="dialog"], [aria-modal="true"], .previewModal--wrapper, .detail-modal').filter(function (d) { var r = d.getBoundingClientRect(); return r.width > 200 && r.height > 200; })[0];
+    var root = dlg || doc;
+    var h1 = (dlg || doc).querySelector('h1, h2');
+    var adds = [], rems = [], all = [];
+    deepAll(root, 'button, [role="button"], a[role="button"], [data-uia*="list" i], [data-testid*="list" i]').forEach(function (e) {
+      if (e.closest('header, nav, footer')) return;
+      var r = e.getBoundingClientRect(); if (r.width === 0 && r.height === 0) return;
+      var l = labelOf(e); if (!l) return;
+      all.push(l.slice(0, 120));
+      var inCard = !!e.closest('li, [class*="card" i], [data-card-title], [class*="tile" i]');
+      var after = h1 ? !!(h1.compareDocumentPosition(e) & 4) : true;
+      var score = (inCard ? 0 : 2) + (after ? 1 : 0);
+      if (REM.test(l)) rems.push({ e: e, s: score });
+      else if (ADD.test(l)) adds.push({ e: e, s: score });
+    });
+    var best = function (arr) { arr.sort(function (x, y) { return y.s - x.s; }); return arr.length && arr[0].s > 0 ? arr[0].e : null; };
+    return { add: best(adds), rem: best(rems), all: all };
+  }
+  async function typeSearch(q) {
+    var doc = pdoc(); if (!doc) return;
+    var sel = 'input[type="search"], input[name*="search" i], input[name="q"], input[placeholder*="busca" i], input[placeholder*="search" i], input[aria-label*="busca" i], input[aria-label*="search" i], [role="searchbox"]';
+    var inp = deepAll(doc, sel)[0];
+    if (!inp) {
+      var tog = deepAll(doc, 'button, a, [role="button"]').filter(function (e) { return /(buscar|búsqueda|search)/i.test(labelOf(e)); })[0];
+      if (tog) { tog.click(); inp = await waitFor(function () { return deepAll(pdoc(), sel)[0]; }, 4000); }
+    }
+    if (!inp) return;
+    inp.focus();
+    var setter = Object.getOwnPropertyDescriptor(popup.HTMLInputElement.prototype, 'value').set;
+    setter.call(inp, q);
+    inp.dispatchEvent(new popup.Event('input', { bubbles: true }));
+    inp.dispatchEvent(new popup.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+    var form = inp.closest('form'); if (form && form.requestSubmit) { try { form.requestSubmit(); } catch (e) {} }
+    await sleep(2500);
+  }
+  async function findDetail(it, setStep) {
+    if (svc.direct) {
+      var tried = {};
+      for (var i = 0; i < names(it).length; i++) {
+        var s = slug(names(it)[i]); if (!s || tried[s]) continue; tried[s] = 1;
+        for (var j = 0; j < svc.direct.length; j++) {
+          setStep(S.opening);
+          await nav(svc.direct[j].replace('{slug}', s));
+          var ok = await waitFor(function () {
+            var d = pdoc(); if (!d) return null;
+            var h1 = d.querySelector('h1');
+            var b = listButtons(d);
+            return h1 && exact(it, h1.innerText) && (b.add || b.rem) ? true : null;
+          }, 6000);
+          if (ok) return true;
+        }
+      }
+    }
+    setStep(S.searching);
+    var cands = [];
+    var queries = [it.t, it.o].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    for (var qi = 0; qi < queries.length && !cands.length; qi++) {
+      for (var u = 0; u < svc.search.length && !cands.length; u++) {
+        await nav(svc.search[u].replace('{q}', encodeURIComponent(queries[qi])));
+        cands = (await waitFor(function () { var c = candidates(pdoc()); return c.length ? c : null; }, 8000)) || [];
+      }
+      if (!cands.length) {
+        await typeSearch(queries[qi]);
+        cands = (await waitFor(function () { var c = candidates(pdoc()); return c.length ? c : null; }, 6000)) || [];
+      }
+    }
+    if (!cands.length) return false;
+    var pick = cands.filter(function (c) { return exact(it, c.t); })[0];
+    if (!pick && cb.checked) {
+      var opts = cands.slice(0, 4).map(function (c) { return { label: c.t, value: c }; });
+      opts.push({ label: S.none, value: null });
+      pick = await askUser(S.askPick(it.t + (it.y ? ' (' + it.y + ')' : '')), opts);
+    }
+    if (!pick) return false;
+    setStep(S.opening);
+    if (svc.open && pick.m) await nav(svc.open(pick.m));
+    else if (pick.href) await nav(pick.href);
+    else {
+      var before = plocation();
+      pick.el.click();
+      await waitFor(function () { return plocation() !== before ? true : null; }, 8000);
+      await sleep(1500);
+    }
+    return true;
+  }
+  async function processItem(it, setStep) {
+    var found = await findDetail(it, setStep);
+    if (stopped) return 'skipped';
+    if (!found) return 'notfound';
+    var b = await waitFor(function () { var x = listButtons(pdoc()); return (x.add || x.rem) ? x : null; }, 8000);
+    if (!b) { diagLog.push({ t: it.t, url: plocation(), buttons: listButtons(pdoc() || document).all.slice(0, 40) }); return 'nobutton'; }
+    if (!b.add && b.rem) return 'already';
+    if (cb.checked) {
+      var h1 = (pdoc().querySelector('h1') || {}).innerText || it.t;
+      var ok = await askUser(S.askAdd(clean(h1).slice(0, 80)), [{ label: S.yes, value: true }, { label: S.no, value: false }]);
+      if (!ok) return 'skipped';
+    }
+    b.add.click();
+    var conf = await waitFor(function () { var x = listButtons(pdoc()); return x.rem ? true : null; }, 5000);
+    if (!conf) diagLog.push({ t: it.t, url: plocation(), clicked: labelOf(b.add).slice(0, 120), buttons: listButtons(pdoc()).all.slice(0, 40) });
+    return conf ? 'added' : 'clicked';
+  }
+  function copyText(txt, cbk) {
+    function fallback() {
+      var t2 = el('textarea', '', { position: 'fixed', top: '-1000px' });
+      t2.value = txt; document.body.appendChild(t2); t2.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      t2.remove(); cbk(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { cbk(true); }, fallback);
+    else fallback();
+  }
+  var ICON = { added: '✓', already: '✓', clicked: '?', notfound: '✕', nobutton: '✕', skipped: '–', error: '!' };
+
+  startB.onclick = async function () {
+    var q;
+    try { var m = ta.value.match(/LBXQ1(\{[\s\S]*\})/); q = m ? JSON.parse(m[1]) : null; } catch (e) { q = null; }
+    if (!q || !q.items || !q.items.length) { status.textContent = S.badQueue; status.style.color = '#ec7a6c'; return; }
+    if (q.svc && SV[q.svc] && q.svc !== key) { status.textContent = S.wrongSvc(SV[q.svc].name, svc.name); status.style.color = '#ec7a6c'; return; }
+    popup = window.open(location.origin + '/', 'boxdbridge-add', 'width=1200,height=850');
+    if (!popup) { status.textContent = S.popup; status.style.color = '#ec7a6c'; return; }
+    status.style.color = '#94a5a8'; status.textContent = S.working;
+    ta.style.display = 'none'; cl.style.display = 'none';
+    row.textContent = '';
+    var stopB = btn(S.stop, false); stopB.onclick = function () { stopped = true; };
+    row.appendChild(stopB);
+    await waitFor(function () { var d = pdoc(); return d && d.readyState !== 'loading' && d.body; }, 15000);
+    var results = [], nAdded = 0;
+    for (var i = 0; i < q.items.length && !stopped; i++) {
+      var it = q.items[i];
+      var li = el('li', ''); var lab = it.t + (it.y ? ' (' + it.y + ')' : '');
+      li.textContent = '… ' + lab; log.appendChild(li); li.scrollIntoView({ block: 'nearest' });
+      var setStep = function (s) { li.textContent = '… ' + lab + ' · ' + s; };
+      var st;
+      try { st = await processItem(it, setStep); } catch (e) { st = 'error'; diagLog.push({ t: it.t, error: String(e && e.message || e) }); }
+      if (st === 'added' || st === 'already') nAdded++;
+      li.textContent = ICON[st] + ' ' + lab + ' · ' + S[st];
+      li.style.color = (st === 'added' || st === 'already') ? '#7cc3cc' : (st === 'skipped' ? '#94a5a8' : '#ec7a6c');
+      results.push({ tmdb: it.tmdb || '', t: it.t, y: it.y || '', st: st });
+      await sleep(700);
+    }
+    try { popup.close(); } catch (e) {}
+    status.textContent = S.done(nAdded, results.length);
+    row.textContent = '';
+    var payload = 'LBXR1' + JSON.stringify({ svc: key, at: new Date().toISOString(), results: results });
+    var cp = btn(S.copyRes, true);
+    cp.onclick = function () { copyText(payload, function (ok) { info.textContent = ok ? S.copied : S.copyFail; }); };
+    var dg = btn(S.diag, false);
+    dg.onclick = function () { copyText(JSON.stringify({ svc: key, url: location.href, log: diagLog }, null, 1), function (ok) { info.textContent = ok ? S.diagOk : S.copyFail; }); };
+    var cx = btn(S.close, false); cx.onclick = function () { panel.remove(); };
+    row.append(cp, dg, cx);
+  };
+}
+
 /* ---------- Tool ---------- */
 (function () {
   var STORE = 'lbxd-watchlists-v1';
@@ -843,17 +1195,25 @@ function lbxdGrab() {
       dlDone: 'CSV downloaded. Upload it from your watchlist on Letterboxd.', dlCancel: 'Download cancelled.',
       dlFail: 'Couldn’t download here. Use “Copy CSV” and save it as a .csv file.', dlNA: 'Downloads aren’t available in this view. Use “Copy CSV”.'
     ,
+      w5h: 'Add them to your lists', bm2Label: 'Add to my list',
+      w5p: 'Drag this second bookmark to your bookmarks bar too. It opens each film on the service, checks it is the right one and clicks its “add to list” button.',
+      w5steps: 'For each service: copy its queue here, open the service in this browser, click “Add to my list” and paste the queue. When it finishes, copy the result and paste it in step 3. Allow pop-ups for the service if the browser asks.',
+      qBtn: function (n, c) { return 'Copy ' + n + ' queue (' + c + ')'; }, qNone: 'No films waiting to be added. Check availability first (step 4).',
+      qCopied: function (n, c) { return n + ' queue copied: ' + c + ' films. Open ' + n + ' and click “Add to my list”.'; },
+      qTitles: 'Getting Spanish and original titles from TMDB…',
+      rApplied: function (n, a, nf) { return n + ': ' + a + ' in your list, ' + nf + ' not found there (marked as not available).'; },
+      stListed: 'in your list',
       viewsAria: 'Mode', tabImport: 'Streaming → Letterboxd', tabWhere: 'Letterboxd → Streaming',
       w1h: 'Your setup',
       w1p: 'Availability comes from JustWatch through the TMDB API. Get a free API key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (you need a free TMDB account) and paste it here. It stays in this browser.',
       wKey: 'TMDB API key or read access token', wKeyPh: 'Paste your TMDB key', wRegion: 'Country', wServices: 'Services you pay for',
       w2h: 'Grab your Letterboxd watchlist',
       w2p: 'Use the same “Grab list” bookmark from the other tab. Open <code>letterboxd.com/yourname/watchlist/</code> and click it: it reads every page and the TMDB ID of each film.',
-      wPastePh: 'Paste the Letterboxd capture here', w4h: 'Check availability', w4p: 'Looks up each film once. Use “Check again” to refresh everything; availability changes every month.',
+      wPastePh: 'Paste the Letterboxd capture, or the result of “Add to my list”, here', w4h: 'Check availability', w4p: 'Looks up each film once. Use “Check again” to refresh everything; availability changes every month.',
       wCheck: 'Check availability', wRecheck: 'Check again', wListAria: 'Where to watch your watchlist',
       wAvail: 'films available on your services', wOf: function (n) { return 'of ' + n + ' in your watchlist'; }, wPending: function (n) { return n + ' not checked yet'; },
       wOnly: 'Only films on my services',
-      wLegend: 'Tap a cell to correct it when JustWatch is wrong: dashed means marked by you. Your marks stay when you check again.',
+      wLegend: 'Tap a cell to correct it when JustWatch is wrong: dashed means marked by you. ★ means it’s already in your list on that service. Your marks stay when you check again.',
       wAttrib: 'Availability data from JustWatch, via TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
       thFilm: 'Film', thChecked: 'Checked',
       wEmptyH: 'No watchlist yet', wEmptyP: 'Grab your Letterboxd watchlist with the bookmark and paste it on the left, or click “Try an example”.',
@@ -898,17 +1258,25 @@ function lbxdGrab() {
       dlDone: 'CSV descargado. Súbelo desde tu watchlist en Letterboxd.', dlCancel: 'Descarga cancelada.',
       dlFail: 'No se ha podido descargar aquí. Usa “Copiar CSV” y guárdalo como .csv.', dlNA: 'La descarga no está disponible en esta vista. Usa “Copiar CSV”.'
     ,
+      w5h: 'Añádelas a tus listas', bm2Label: 'Añadir a mi lista',
+      w5p: 'Arrastra también este segundo marcador a la barra. Abre cada película en el servicio, comprueba que es la correcta y pulsa su botón de “añadir a la lista”.',
+      w5steps: 'Para cada servicio: copia aquí su cola, abre el servicio en este navegador, pulsa “Añadir a mi lista” y pega la cola. Al terminar, copia el resultado y pégalo en el paso 3. Si el navegador lo pide, permite las ventanas emergentes de ese servicio.',
+      qBtn: function (n, c) { return 'Copiar cola de ' + n + ' (' + c + ')'; }, qNone: 'No hay películas pendientes de añadir. Consulta antes la disponibilidad (paso 4).',
+      qCopied: function (n, c) { return 'Cola de ' + n + ' copiada: ' + c + ' películas. Abre ' + n + ' y pulsa “Añadir a mi lista”.'; },
+      qTitles: 'Sacando de TMDB los títulos en castellano y originales…',
+      rApplied: function (n, a, nf) { return n + ': ' + a + ' en tu lista, ' + nf + ' no encontradas allí (marcadas como no disponibles).'; },
+      stListed: 'en tu lista',
       viewsAria: 'Modo', tabImport: 'Streaming → Letterboxd', tabWhere: 'Letterboxd → Streaming',
       w1h: 'Tu configuración',
       w1p: 'La disponibilidad viene de JustWatch a través de la API de TMDB. Consigue una clave gratuita en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (necesitas una cuenta gratuita de TMDB) y pégala aquí. Se queda en este navegador.',
       wKey: 'Clave de API o token de lectura de TMDB', wKeyPh: 'Pega tu clave de TMDB', wRegion: 'País', wServices: 'Servicios que pagas',
       w2h: 'Captura tu watchlist de Letterboxd',
       w2p: 'Usa el mismo marcador “Capturar lista” de la otra pestaña. Abre <code>letterboxd.com/tunombre/watchlist/</code> y púlsalo: lee todas las páginas y el ID de TMDB de cada película.',
-      wPastePh: 'Pega aquí la captura de Letterboxd', w4h: 'Consulta la disponibilidad', w4p: 'Consulta cada película una vez. Usa “Volver a consultar” para refrescarlo todo; el catálogo cambia cada mes.',
+      wPastePh: 'Pega aquí la captura de Letterboxd, o el resultado de “Añadir a mi lista”', w4h: 'Consulta la disponibilidad', w4p: 'Consulta cada película una vez. Usa “Volver a consultar” para refrescarlo todo; el catálogo cambia cada mes.',
       wCheck: 'Consultar disponibilidad', wRecheck: 'Volver a consultar', wListAria: 'Dónde ver tu watchlist',
       wAvail: 'películas disponibles en tus servicios', wOf: function (n) { return 'de ' + n + ' en tu watchlist'; }, wPending: function (n) { return n + ' sin consultar'; },
       wOnly: 'Solo las que están en mis servicios',
-      wLegend: 'Pulsa una casilla para corregirla cuando JustWatch se equivoque: con borde discontinuo, marcada por ti. Tus marcas se mantienen al volver a consultar.',
+      wLegend: 'Pulsa una casilla para corregirla cuando JustWatch se equivoque: con borde discontinuo, marcada por ti. ★ quiere decir que ya está en tu lista de ese servicio. Tus marcas se mantienen al volver a consultar.',
       wAttrib: 'Datos de disponibilidad de JustWatch, vía TMDB. Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
       thFilm: 'Película', thChecked: 'Consultada',
       wEmptyH: 'Todavía no hay watchlist', wEmptyP: 'Captura tu watchlist de Letterboxd con el marcador y pégala a la izquierda, o pulsa “Probar con un ejemplo”.',
@@ -998,7 +1366,7 @@ function lbxdGrab() {
   }
   function msg(id, txt, cls) { var m = $(id); m.textContent = txt; m.className = 'msg ' + (cls || ''); }
 
-  var bmCode = '';
+  var bmCode = '', bmCode2 = '';
   function applyLang() {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = T(e.getAttribute('data-i18n')); });
@@ -1010,6 +1378,8 @@ function lbxdGrab() {
     $('langEs').setAttribute('aria-pressed', lang === 'es');
     bmCode = 'javascript:' + encodeURIComponent('(' + lbxdGrab.toString().replace('__LANG__', lang) + ')();void 0');
     $('bmLink').href = bmCode;
+    bmCode2 = 'javascript:' + encodeURIComponent('(' + lbxdAdd.toString().replace('__LANG__', lang) + ')();void 0');
+    $('bmLink2').href = bmCode2;
     clearArmed = false;
     $('addMsg').textContent = ''; $('outMsg').textContent = '';
     render();
@@ -1020,6 +1390,10 @@ function lbxdGrab() {
   $('langEs').onclick = function () { setLang('es'); };
 
   $('bmLink').addEventListener('click', function (e) { e.preventDefault(); msg('addMsg', T('bmNoClick'), ''); });
+  $('bmLink2').addEventListener('click', function (e) { e.preventDefault(); msg('queueMsg', T('bmNoClick'), ''); });
+  $('copyBm2').onclick = function () {
+    navigator.clipboard.writeText(bmCode2).then(function () { msg('queueMsg', T('bmCopied'), 'ok'); }, function () { msg('queueMsg', T('bmCopyFail'), 'err'); });
+  };
   $('copyBm').onclick = function () {
     navigator.clipboard.writeText(bmCode).then(function () { msg('addMsg', T('bmCopied'), 'ok'); }, function () { msg('addMsg', T('bmCopyFail'), 'err'); });
   };
@@ -1126,13 +1500,14 @@ function lbxdGrab() {
   });
 
   function state(it, id) {
+    if (it.listed && it.listed[id]) return 'listed';
     var m = it.man && it.man[id];
     if (m === true) return 'myes';
     if (m === false) return 'mno';
     if (!it.prov) return 'unk';
     return it.prov.indexOf(id) >= 0 ? 'yes' : 'no';
   }
-  function isAvail(it) { return mySvcs().some(function (sv) { var st = state(it, sv.id); return st === 'yes' || st === 'myes'; }); }
+  function isAvail(it) { return mySvcs().some(function (sv) { var st = state(it, sv.id); return st === 'yes' || st === 'myes' || st === 'listed'; }); }
 
   function wRender() {
     var svs = mySvcs();
@@ -1161,12 +1536,13 @@ function lbxdGrab() {
         var td = document.createElement('td'); td.className = 'c';
         var st = state(it, sv.id);
         var b = document.createElement('button'); b.type = 'button'; b.className = 'cell ' + st;
-        b.textContent = { yes: '✓', myes: '✓', mno: '✕', no: '·', unk: '?' }[st];
-        var stTxt = T({ yes: 'stYes', myes: 'stMYes', mno: 'stMNo', no: 'stNo', unk: 'stUnk' }[st]);
+        b.textContent = { yes: '✓', myes: '✓', mno: '✕', no: '·', unk: '?', listed: '★' }[st];
+        var stTxt = T({ yes: 'stYes', myes: 'stMYes', mno: 'stMNo', no: 'stNo', unk: 'stUnk', listed: 'stListed' }[st]);
         b.title = T('cellTip')(sv.name, stTxt); b.setAttribute('aria-label', it.title + ' · ' + T('cellTip')(sv.name, stTxt));
         b.onclick = function () {
           it.man = it.man || {};
-          if (it.man[sv.id] === undefined) it.man[sv.id] = st !== 'yes';
+          if (st === 'listed') { delete it.listed[sv.id]; }
+          else if (it.man[sv.id] === undefined) it.man[sv.id] = st !== 'yes';
           else delete it.man[sv.id];
           wSave(); wRender();
         };
@@ -1192,8 +1568,16 @@ function lbxdGrab() {
     $('wInfo').textContent = wItems.length ? T('wOf')(wItems.length) + (pending ? ' · ' + T('wPending')(pending) : '') : '';
     var ch = $('wChips'); ch.textContent = '';
     svs.forEach(function (sv) {
-      var n = wItems.filter(function (it) { var st = state(it, sv.id); return st === 'yes' || st === 'myes'; }).length;
+      var n = wItems.filter(function (it) { var st = state(it, sv.id); return st === 'yes' || st === 'myes' || st === 'listed'; }).length;
       ch.appendChild(chip(sv.name + ' · ' + n));
+    });
+    var qb = $('queueBtns'); qb.textContent = '';
+    svs.forEach(function (sv) {
+      if (!SVC_ADD[sv.id]) return;
+      var n = queueFor(sv.id).length;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = T('qBtn')(sv.name, n); b.disabled = !n;
+      b.onclick = function () { copyQueue(sv); };
+      qb.appendChild(b);
     });
     var empty = !wItems.length, none = wItems.length && !vis.length;
     $('wEmpty').style.display = (empty || none) ? 'block' : 'none';
@@ -1204,6 +1588,8 @@ function lbxdGrab() {
   $('wOnlyAvail').onchange = wRender;
 
   $('wAddBtn').onclick = function () {
+    var rm = $('wPaste').value.match(/LBXR1(\{[\s\S]*\})/);
+    if (rm) { try { if (applyResults(JSON.parse(rm[1]))) { $('wPaste').value = ''; return; } } catch (e) {} msg('wAddMsg', T('badPaste'), 'err'); return; }
     var p;
     try { p = parsePaste($('wPaste').value); } catch (e) { msg('wAddMsg', T('badPaste'), 'err'); return; }
     if (!p || !p.list.length) { msg('wAddMsg', T('nothing'), 'err'); return; }
@@ -1258,12 +1644,68 @@ function lbxdGrab() {
       it.tmdb = String(hit.id); it.tt = 'movie';
     }
     var type = it.tt === 'tv' ? 'tv' : 'movie';
-    var wp = await tmdb('/' + type + '/' + it.tmdb + '/watch/providers');
+    var det = await tmdb('/' + type + '/' + it.tmdb, { language: regionLang(), append_to_response: 'watch/providers' });
+    takeTitles(it, det);
+    var wp = det['watch/providers'] || {};
     var reg = (wp.results || {})[cfg.region] || {};
     var names = [].concat(reg.flatrate || [], reg.free || [], reg.ads || []).map(function (x) { return x.provider_name || ''; });
     it.prov = SVC.filter(function (sv) { return names.some(function (n) { return sv.re.test(n); }); }).map(function (sv) { return sv.id; });
     it.link = reg.link || ('https://www.themoviedb.org/' + type + '/' + it.tmdb + '/watch?locale=' + cfg.region);
     it.at = new Date().toISOString(); it.nf = false;
+    return true;
+  }
+  var SVC_ADD = { netflix: 1, prime: 1, max: 1, filmin: 1 };
+  function regionLang() {
+    var m = { ES: 'es-ES', MX: 'es-MX', AR: 'es-AR', CO: 'es-CO', CL: 'es-CL', FR: 'fr-FR', DE: 'de-DE', IT: 'it-IT', PT: 'pt-PT', GB: 'en-GB' };
+    return m[cfg.region] || 'en-US';
+  }
+  function takeTitles(it, det) {
+    if (!det) return;
+    it.loc = det.title || det.name || it.loc || '';
+    it.orig = det.original_title || det.original_name || it.orig || '';
+    it.tl = cfg.region;
+  }
+  function queueFor(id) {
+    return wItems.filter(function (it) { if (it.ex) return false; var st = state(it, id); return st === 'yes' || st === 'myes'; });
+  }
+  async function copyQueue(sv) {
+    var list = queueFor(sv.id);
+    if (!list.length) { msg('queueMsg', T('qNone'), 'err'); return; }
+    var need = list.filter(function (it) { return it.tmdb && (!it.loc || it.tl !== cfg.region); });
+    if (need.length && cfg.key) {
+      msg('queueMsg', T('qTitles'), '');
+      var idx = 0;
+      var work = async function () {
+        while (idx < need.length) {
+          var it = need[idx++];
+          try { takeTitles(it, await tmdb('/' + (it.tt === 'tv' ? 'tv' : 'movie') + '/' + it.tmdb, { language: regionLang() })); } catch (e) { if (e instanceof TypeError || e.auth) { idx = need.length; } }
+        }
+      };
+      await Promise.all([work(), work(), work(), work()]);
+      wSave();
+    }
+    var items = list.map(function (it) {
+      var o = { t: it.loc || it.title, y: it.year || '', tmdb: it.tmdb || '' };
+      if (it.orig && it.orig !== o.t) o.o = it.orig;
+      if (it.title && it.title !== o.t && it.title !== o.o) o.l = it.title;
+      return o;
+    });
+    var payload = 'LBXQ1' + JSON.stringify({ svc: sv.id, region: cfg.region, at: new Date().toISOString(), items: items });
+    navigator.clipboard.writeText(payload).then(function () { msg('queueMsg', T('qCopied')(sv.name, items.length), 'ok'); },
+      function () { msg('queueMsg', T('copyFail'), 'err'); });
+  }
+  function applyResults(r) {
+    var sv = svcById(r.svc); if (!sv) return false;
+    var nA = 0, nF = 0;
+    (r.results || []).forEach(function (x) {
+      var it = wItems.filter(function (i) { return (x.tmdb && i.tmdb === x.tmdb); })[0] ||
+        wItems.filter(function (i) { return norm(i.loc || i.title) === norm(x.t) && (!x.y || !i.year || String(i.year) === String(x.y)); })[0];
+      if (!it) return;
+      if (x.st === 'added' || x.st === 'already') { it.listed = it.listed || {}; it.listed[sv.id] = r.at || new Date().toISOString(); nA++; }
+      else if (x.st === 'notfound' || x.st === 'nobutton') { it.man = it.man || {}; it.man[sv.id] = false; nF++; }
+    });
+    wSave(); wRender();
+    msg('wAddMsg', T('rApplied')(sv.name, nA, nF), 'ok');
     return true;
   }
   var checking = false;

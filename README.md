@@ -32,6 +32,8 @@ Move films between your streaming services and [Letterboxd](https://letterboxd.c
 3. **Paste and check.** Paste the result and click "Check availability". You get a table of films × services and a count per service.
 4. **Correct when needed.** Availability data isn't always up to date. Click a cell to mark a film as available or not by hand; your marks stay when you check again.
 
+5. **Add them to your lists.** Drag the second bookmark, "Add to my list", to your bookmarks bar. For each service, copy its queue in Boxd Bridge, open the service, click the bookmark and paste the queue. It opens each film in a separate window, checks the title (Spanish and original title from TMDB) and clicks the service's own "add to list" button. By default it asks before each film. When it finishes, paste the result back into Boxd Bridge: added films get a ★ and films it couldn't find are marked as not available on that service. Works on Netflix, Prime Video, HBO Max and Filmin; allow pop-ups for the service if the browser asks.
+
 Availability data comes from [JustWatch](https://www.justwatch.com) via the TMDB API. This product uses the TMDB API but is not endorsed or certified by TMDB. A Letterboxd Pro account is not required.
 
 ## Privacy
@@ -60,6 +62,6 @@ Mueve películas entre tus plataformas y Letterboxd, en los dos sentidos: pasa t
 4. **Revisa y exporta.** Corrige títulos, añade años si quieres, desmarca lo que no toque (las series vienen desmarcadas) y descarga el CSV.
 5. **Importa en Letterboxd.** Desde tu watchlist, usa la opción de importar y sube el CSV. Letterboxd te enseña cómo ha emparejado cada título antes de confirmar.
 
-**Letterboxd → Streaming:** en esa pestaña pega una clave gratuita de TMDB, elige país y servicios, captura tu watchlist con el mismo marcador desde `letterboxd.com/tunombre/watchlist/` y pulsa "Consultar disponibilidad". Si JustWatch se equivoca, pulsa la casilla para corregirla a mano. Datos de disponibilidad de JustWatch vía TMDB; no hace falta Letterboxd Pro.
+**Letterboxd → Streaming:** en esa pestaña pega una clave gratuita de TMDB, elige país y servicios, captura tu watchlist con el mismo marcador desde `letterboxd.com/tunombre/watchlist/` y pulsa "Consultar disponibilidad". Si JustWatch se equivoca, pulsa la casilla para corregirla a mano. Después, con el segundo marcador ("Añadir a mi lista"), copia la cola de cada servicio, ábrelo, pulsa el marcador y pega la cola: busca cada película, comprueba que es la correcta y pulsa el botón de añadir del propio servicio (por defecto te pregunta antes de cada una). Funciona en Netflix, Prime Video, HBO Max y Filmin. Datos de disponibilidad de JustWatch vía TMDB; no hace falta Letterboxd Pro.
 
 Todo funciona en tu navegador: no hay servidor, y lo único que sale fuera son las consultas a TMDB. Si un servicio cambia su web y el capturador falla, pulsa **"Copiar diagnóstico"** en su panel para ver cómo está hecha la página y poder ajustarlo.
